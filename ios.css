@@ -3,7 +3,7 @@
    Настоящий Liquid Glass = 4 слоя (по Apple HIG, WWDC 2025):
      1. frost — маленький блюр (2–6px) + saturate(160%)
      2. tint — лёгкая вуаль
-     3. светлая кромка + блик (свет всегда с 135°, сверху-слева)
+     3. мягкий блик сверху (без белой обводки и кольца-кромки)
      4. рефракция у края — SVG feDisplacementMap по SDF-карте
         (liquid-glass.js). Работает только в Chromium: все браузеры
         на iOS — WebKit, там рефракция невозможна (WebKit bug 245510),
@@ -28,7 +28,10 @@ html.ios body::before{
 html.ios .app-shell{position:relative;z-index:1;background:transparent}
 html.ios{--bg:#0b0e1a;--ink:#f5f7ff;--muted:rgba(245,247,255,.68);--muted-2:rgba(245,247,255,.45)}
 
-/* --- Базовый материал Liquid Glass (слои 1–3) --- */
+/* --- Базовый материал Liquid Glass (слои 1–3) ---
+   Белой обводки нет: ни hairline-кромки, ни градиентного кольца —
+   только мягкий блик сверху и тень. Край стекла читается за счёт
+   рефракции и тинта, а не за счёт белой окантовки. */
 html.ios [data-lg],
 html.ios .popover,
 html.ios .agent-modal{
@@ -36,11 +39,7 @@ html.ios .agent-modal{
   background:rgb(255 255 255 / .10);           /* tint, regular-вариант */
   -webkit-backdrop-filter:blur(6px) saturate(160%);
   backdrop-filter:blur(6px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .6),        /* светлая верхняя кромка */
-    inset 0 -1px 0 rgb(255 255 255 / .15),      /* faint bottom rim */
-    inset 0 0 0 1px rgb(255 255 255 / .2),      /* hairline edge */
-    0 10px 30px rgb(0 0 0 / .25);               /* lift off the page */
+  box-shadow:0 10px 30px rgb(0 0 0 / .25);      /* lift off the page */
 }
 /* Блик сверху-слева (свет 135°) */
 html.ios [data-lg]::before,
@@ -50,17 +49,8 @@ html.ios .agent-modal::before{
   pointer-events:none; z-index:1;
   background:radial-gradient(120% 70% at 25% 0%, rgb(255 255 255 / .35), transparent 55%);
 }
-/* Градиентное кольцо-кромка 1.5px, один источник света */
-html.ios [data-lg]::after,
-html.ios .popover::after,
-html.ios .agent-modal::after{
-  content:""; position:absolute; inset:0; border-radius:inherit;
-  padding:1.5px; pointer-events:none; z-index:1;
-  background:linear-gradient(135deg, rgb(255 255 255 / .8), transparent 40% 60%, rgb(255 255 255 / .35));
-  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
+/* Градиентное кольцо-кромка убрано по просьбе пользователя:
+   никакой белой обводки вокруг стекла. */
 /* Слой 4: рефракция (только Chromium, включается из liquid-glass.js) */
 html.ios .is-refracting{
   -webkit-backdrop-filter:url(#lg-refract) blur(1px) saturate(160%);
@@ -75,11 +65,7 @@ html.ios .topbar{
 html.ios .composer{
   border:0; border-radius:32px; margin-bottom:16px;
   background:rgb(255 255 255 / .12);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .6),
-    inset 0 -1px 0 rgb(255 255 255 / .15),
-    inset 0 0 0 1px rgb(255 255 255 / .2),
-    0 12px 36px rgb(0 0 0 / .35);
+  box-shadow:0 12px 36px rgb(0 0 0 / .35);
 }
 html.ios .composer textarea{color:#fff}
 html.ios .composer textarea::placeholder{color:rgba(255,255,255,.55)}

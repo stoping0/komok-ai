@@ -190,6 +190,30 @@ h1,h2,p{margin-top:0}
 .platform-option .platform-check{visibility:hidden;color:var(--ink);font-weight:700}
 .platform-option.selected .platform-check{visibility:visible}
 .platform-option.selected{background:var(--surface-2);font-weight:600}
+/* SVG-иконки: единый набор, цвет наследуется от текста */
+.icon-btn svg,.composer-icon svg{width:18px;height:18px;flex:none}
+.nav-icon svg{width:17px;height:17px}
+.nav-icon{display:inline-flex;align-items:center;justify-content:center}
+.suggestion>span svg{width:19px;height:19px}
+.suggestion>span{display:flex}
+.send-btn svg{width:17px;height:17px}
+.new-chat-btn svg,.agent-add svg{width:16px;height:16px}
+.agent-add span{display:inline-flex}
+.plus-icon{display:inline-flex}
+.platform-check svg{width:14px;height:14px}
+.popover button svg{width:15px;height:15px;flex:none}
+.message-avatar svg{width:14px;height:14px}
+.welcome-avatar svg{width:38px;height:38px}
+.model-chevron svg{width:14px;height:14px}
+.model-chevron{display:inline-flex}
+.more-icon svg{width:16px;height:16px}
+.primary-btn svg{width:16px;height:16px}
+.avatar-choice svg{width:20px;height:20px}
+.agent-avatar svg{width:14px;height:14px}
+.agent-card-avatar svg{width:24px;height:24px}
+.agent-card button svg{width:14px;height:14px;vertical-align:-2px}
+.open-agent svg{width:14px;height:14px;vertical-align:-2px}
+#empty-create-agent svg{width:16px;height:16px;vertical-align:-3px}
 .mobile-only{display:none}
 @keyframes messageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes welcomeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

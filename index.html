@@ -50,75 +50,75 @@
   <div id="app-shell" class="app-shell is-hidden">
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-top">
-        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Закрыть меню">×</button>
-        <button id="new-chat-btn" class="new-chat-btn" type="button"><span class="plus-icon">＋</span><span>Новый чат</span></button>
-        <button id="sidebar-search-btn" class="icon-btn" type="button" aria-label="Поиск по чатам">⌕</button>
+        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Закрыть меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button id="new-chat-btn" class="new-chat-btn" type="button"><span class="plus-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span>Новый чат</span></button>
+        <button id="sidebar-search-btn" class="icon-btn" type="button" aria-label="Поиск по чатам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
       </div>
       <nav class="side-nav">
-        <button class="side-link active" data-view="chats" type="button"><span class="nav-icon">💬</span>Чаты</button>
-        <button class="side-link" data-view="agents" type="button"><span class="nav-icon">✦</span>Агенты <span class="nav-count" id="agent-count">0</span></button>
+        <button class="side-link active" data-view="chats" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>Чаты</button>
+        <button class="side-link" data-view="agents" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l2.1 6.4L21 11l-6.9 2.6L12 20l-2.1-6.4L3 11l6.9-2.6z"/></svg></span>Агенты <span class="nav-count" id="agent-count">0</span></button>
       </nav>
       <div class="nav-label">Чаты</div>
       <div id="chat-history" class="chat-history"></div>
       <div class="nav-label agent-label">Мои агенты</div>
       <div id="agent-list" class="agent-list"></div>
-      <button id="create-agent-side" class="agent-add" type="button"><span>+</span>Создать агента</button>
+      <button id="create-agent-side" class="agent-add" type="button"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>Создать агента</button>
       <div class="sidebar-bottom">
-        <button id="profile-btn" class="profile-chip" type="button"><span id="profile-avatar" class="mini-avatar">K</span><span class="profile-copy"><strong id="profile-name">Komok user</strong><small id="profile-email">email</small></span><span class="more-icon">···</span></button>
+        <button id="profile-btn" class="profile-chip" type="button"><span id="profile-avatar" class="mini-avatar">K</span><span class="profile-copy"><strong id="profile-name">Komok user</strong><small id="profile-email">email</small></span><span class="more-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="12" r="1.6"/></svg></span></button>
         <div id="profile-menu" class="popover profile-menu is-hidden">
-          <button id="theme-btn" type="button">◐ <span>Сменить тему</span></button>
-          <button id="logout-btn" type="button">↪ <span>Выйти</span></button>
+          <button id="theme-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Сменить тему</span></button>
+          <button id="logout-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Выйти</span></button>
         </div>
       </div>
     </aside>
 
     <section class="workspace">
       <header class="topbar" data-lg>
-        <button id="sidebar-open" class="icon-btn" type="button" aria-label="Открыть меню">☰</button>
-        <button id="model-btn" class="model-btn" type="button"><strong id="view-title">Komok 1</strong><span class="model-chevron">▾</span></button>
+        <button id="sidebar-open" class="icon-btn" type="button" aria-label="Открыть меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <button id="model-btn" class="model-btn" type="button"><strong id="view-title">Komok 1</strong><span class="model-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
         <div class="topbar-actions">
           <span class="live-pill"><span class="live-orb"></span><small id="view-subtitle">online</small></span>
-          <button id="agent-settings-btn" class="icon-btn is-hidden" type="button" aria-label="Настройки агента">⚙</button>
-          <button id="settings-btn" class="icon-btn" type="button" aria-label="Настройки">···</button>
+          <button id="agent-settings-btn" class="icon-btn is-hidden" type="button" aria-label="Настройки агента"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></button>
+          <button id="settings-btn" class="icon-btn" type="button" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="12" r="1.6"/></svg></button>
           <button id="top-profile-btn" class="top-avatar" type="button">K</button>
         </div>
       </header>
 
       <div id="settings-menu" class="popover settings-menu is-hidden">
         <div class="popover-section">Настройки</div>
-        <button id="settings-theme-btn" type="button">◐ <span>Сменить тему</span></button>
+        <button id="settings-theme-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Сменить тему</span></button>
         <div class="popover-section">Платформа</div>
-        <button class="platform-option" data-platform="web" type="button"><span class="platform-check">✓</span><span>Веб</span><small>обычный интерфейс</small></button>
-        <button class="platform-option" data-platform="ios" type="button"><span class="platform-check">✓</span><span>iOS</span><small>Liquid Glass</small></button>
+        <button class="platform-option" data-platform="web" type="button"><span class="platform-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>Веб</span><small>обычный интерфейс</small></button>
+        <button class="platform-option" data-platform="ios" type="button"><span class="platform-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>iOS</span><small>Liquid Glass</small></button>
         <div class="popover-section">Аккаунт</div>
-        <button id="settings-logout-btn" type="button">↪ <span>Выйти</span></button>
+        <button id="settings-logout-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Выйти</span></button>
       </div>
 
-      <div id="agent-menu" class="popover agent-menu is-hidden"><label>Модель агента<select id="agent-model-select"><option value="gpt-6-sol">Komok 1 · coding core</option><option value="gpt-6-luna">Komok 1 Balanced</option><option value="gpt-5-mini">Komok 1 Fast</option></select></label><button id="agent-back-btn" type="button">← Назад к чатам</button></div>
-      <div id="profile-popover" class="popover top-profile-menu is-hidden"><strong id="popover-email">email</strong><button id="popover-theme-btn" type="button">◐ Тема</button><button id="popover-logout-btn" type="button">↪ Выйти</button></div>
+      <div id="agent-menu" class="popover agent-menu is-hidden"><label>Модель агента<select id="agent-model-select"><option value="gpt-6-sol">Komok 1 · coding core</option><option value="gpt-6-luna">Komok 1 Balanced</option><option value="gpt-5-mini">Komok 1 Fast</option></select></label><button id="agent-back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>Назад к чатам</span></button></div>
+      <div id="profile-popover" class="popover top-profile-menu is-hidden"><strong id="popover-email">email</strong><button id="popover-theme-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Тема</span></button><button id="popover-logout-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Выйти</span></button></div>
 
       <div id="chat-view" class="content-view">
         <div id="empty-state" class="empty-state">
           <h1>Чем могу помочь?</h1>
           <div class="prompt-grid">
-            <button class="suggestion" data-prompt="Сделай короткий план проекта с этапами и рисками."><span>↗</span><strong>Собрать план</strong><small>Этапы и решения</small></button>
-            <button class="suggestion" data-prompt="Напиши аккуратную таблицу сравнения трёх подходов к задаче."><span>▦</span><strong>Создать таблицу</strong><small>Данные в сообщении</small></button>
-            <button class="suggestion" data-prompt="Напиши небольшой пример кода на TypeScript и объясни ключевые решения."><span>&lt;/&gt;</span><strong>Написать код</strong><small>Много языков</small></button>
-            <button class="suggestion" data-prompt="Сделай краткую сводку: о чём этот текст и какие выводы."><span>✎</span><strong>Сделать сводку</strong><small>Главное коротко</small></button>
+            <button class="suggestion" data-prompt="Сделай короткий план проекта с этапами и рисками."><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span><strong>Собрать план</strong><small>Этапы и решения</small></button>
+            <button class="suggestion" data-prompt="Напиши аккуратную таблицу сравнения трёх подходов к задаче."><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span><strong>Создать таблицу</strong><small>Данные в сообщении</small></button>
+            <button class="suggestion" data-prompt="Напиши небольшой пример кода на TypeScript и объясни ключевые решения."><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><strong>Написать код</strong><small>Много языков</small></button>
+            <button class="suggestion" data-prompt="Сделай краткую сводку: о чём этот текст и какие выводы."><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></span><strong>Сделать сводку</strong><small>Главное коротко</small></button>
           </div>
         </div>
         <div id="messages" class="messages is-hidden"></div>
-        <div id="welcome-view" class="welcome-view is-hidden"><div id="welcome-avatar" class="welcome-avatar">✦</div><p class="eyebrow">новый агент создан</p><h1 id="welcome-title">Добро пожаловать, надеюсь тут будет не скучно!</h1><p id="welcome-subtitle">Агент готов к первой задаче.</p><button id="welcome-go-btn" class="primary-btn" type="button">Открыть чаты <span>↗</span></button></div>
+        <div id="welcome-view" class="welcome-view is-hidden"><div id="welcome-avatar" class="welcome-avatar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.4L21 11l-6.9 2.6L12 20l-2.1-6.4L3 11l6.9-2.6z"/></svg></div><p class="eyebrow">новый агент создан</p><h1 id="welcome-title">Добро пожаловать, надеюсь тут будет не скучно!</h1><p id="welcome-subtitle">Агент готов к первой задаче.</p><button id="welcome-go-btn" class="primary-btn" type="button">Открыть чаты <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button></div>
         <form id="composer" class="composer" data-lg>
           <textarea id="message-input" rows="1" placeholder="Спросите что-нибудь..." aria-label="Сообщение"></textarea>
           <div class="composer-bottom">
             <div class="composer-tools">
-              <button class="composer-icon" type="button" aria-label="Прикрепить файл">＋</button>
+              <button class="composer-icon" type="button" aria-label="Прикрепить файл"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
               <span id="composer-agent" class="composer-agent">Komok 1</span>
             </div>
             <div class="composer-actions">
-              <button id="voice-btn" class="composer-icon" type="button" aria-label="Голосовой ввод">◌</button>
-              <button id="send-btn" class="send-btn" type="submit" aria-label="Отправить">↑</button>
+              <button id="voice-btn" class="composer-icon" type="button" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+              <button id="send-btn" class="send-btn" type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
             </div>
           </div>
           <p class="composer-note">Komok 1 может ошибаться. Проверяйте важную информацию.</p>
@@ -128,7 +128,7 @@
     </section>
   </div>
 
-  <div id="agent-modal" class="modal-backdrop is-hidden"><section class="agent-modal"><div class="modal-header"><div><p class="eyebrow">новое пространство</p><h2>Создайте своего первого агента!</h2></div><button id="agent-modal-close" class="icon-btn" type="button">×</button></div><form id="agent-form"><label>Аватар<div id="avatar-picker" class="avatar-picker"><button class="avatar-choice selected" data-avatar="◒" type="button">◒</button><button class="avatar-choice" data-avatar="✦" type="button">✦</button><button class="avatar-choice" data-avatar="◌" type="button">◌</button><button class="avatar-choice" data-avatar="⌁" type="button">⌁</button><button class="avatar-choice" data-avatar="◆" type="button">◆</button><button class="avatar-choice" data-avatar="☼" type="button">☼</button></div></label><label>Название<input id="agent-name" type="text" placeholder="Например, Редактор" maxlength="40" required /></label><label>Модель<select id="agent-model"><option value="gpt-6-sol">Komok 1 · coding core</option><option value="gpt-6-luna">Komok 1 Balanced</option><option value="gpt-5-mini">Komok 1 Fast</option></select></label><label>Инструкции<textarea id="agent-instructions" rows="4" placeholder="Каким должен быть этот агент? Например: отвечай как внимательный редактор..."></textarea></label><div class="modal-footer"><span>Можно изменить позже в меню ···</span><button class="primary-btn" type="submit">Создать агента <span>↗</span></button></div></form></section></div>
+  <div id="agent-modal" class="modal-backdrop is-hidden"><section class="agent-modal"><div class="modal-header"><div><p class="eyebrow">новое пространство</p><h2>Создайте своего первого агента!</h2></div><button id="agent-modal-close" class="icon-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><form id="agent-form"><label>Аватар<div id="avatar-picker" class="avatar-picker"><button class="avatar-choice selected" data-avatar="◒" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></button><button class="avatar-choice" data-avatar="✦" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.4L21 11l-6.9 2.6L12 20l-2.1-6.4L3 11l6.9-2.6z"/></svg></button><button class="avatar-choice" data-avatar="◌" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg></button><button class="avatar-choice" data-avatar="⌁" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button><button class="avatar-choice" data-avatar="◆" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" transform="rotate(45 12 12)"/></svg></button><button class="avatar-choice" data-avatar="☼" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="6.3" y1="17.7" x2="4.9" y2="19.1"/><line x1="19.1" y1="4.9" x2="17.7" y2="6.3"/></svg></button></div></label><label>Название<input id="agent-name" type="text" placeholder="Например, Редактор" maxlength="40" required /></label><label>Модель<select id="agent-model"><option value="gpt-6-sol">Komok 1 · coding core</option><option value="gpt-6-luna">Komok 1 Balanced</option><option value="gpt-5-mini">Komok 1 Fast</option></select></label><label>Инструкции<textarea id="agent-instructions" rows="4" placeholder="Каким должен быть этот агент? Например: отвечай как внимательный редактор..."></textarea></label><div class="modal-footer"><span>Можно изменить позже в меню ···</span><button class="primary-btn" type="submit">Создать агента <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button></div></form></section></div>
   <script src="/liquid-glass.js"></script>
   <script src="/app.js"></script>
 </body>
