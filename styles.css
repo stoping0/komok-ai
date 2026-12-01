@@ -260,3 +260,14 @@ h1,h2,p{margin-top:0}
 svg.agent-face{display:block}
 .agent-avatar:has(.agent-face),.message-avatar:has(.agent-face),.agent-card-avatar:has(.agent-face),.welcome-avatar:has(.agent-face){background:transparent;box-shadow:none}
 [data-theme="dim"] .agent-avatar:has(.agent-face),[data-theme="dim"] .message-avatar:has(.agent-face),[data-theme="dim"] .agent-card-avatar:has(.agent-face),[data-theme="dim"] .welcome-avatar:has(.agent-face){background:transparent}
+/* Шапка агента сверху чата: большое лицо и имя, как в приложении */
+.agent-header{display:flex;flex-direction:column;align-items:center;gap:3px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.agent-header.is-hidden{display:none}
+.agent-header-avatar{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#000;color:#fff;flex:none}
+.agent-header-avatar svg{width:36px;height:36px}
+.agent-header-avatar svg.agent-face{width:64px;height:64px}
+.agent-header-avatar:has(.agent-face){background:transparent}
+.agent-header-name{font-size:17px;font-weight:650;line-height:1.2}
+.agent-header-sub{font-size:12.5px;color:var(--muted)}
+[data-theme="dim"] .agent-header-avatar{background:#fff;color:#000}
+[data-theme="dim"] .agent-header-avatar:has(.agent-face){background:transparent}

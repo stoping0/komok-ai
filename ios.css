@@ -113,6 +113,9 @@ html.ios .send-btn{background:#fff;color:#000}
 html.ios .agent-card{background:rgb(255 255 255 / .08);border-color:rgb(255 255 255 / .14)}
 html.ios .agent-card p{color:rgba(255,255,255,.65)}
 html.ios .agent-card button{color:#fff}
+html.ios .agent-header{border-bottom-color:rgb(255 255 255 / .12)}
+html.ios .agent-header-name{color:#fff}
+html.ios .agent-header-sub{color:rgb(255 255 255 / .65)}
 html.ios .agents-header p:last-child{color:rgba(255,255,255,.65)}
 html.ios .popover button{color:#fff}
 html.ios .popover button:hover{background:rgb(255 255 255 / .12)}
