@@ -58,10 +58,31 @@ async function callKomok(messages, model, agentInstructions) {
 }
 function serveStatic(req, res, pathname) { const requested = pathname === "/" || pathname === "/ios" || pathname === "/ios/" ? "/index.html" : pathname; const filePath = path.normalize(path.join(ROOT, requested)); if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) return json(res, 404, { error: "Not found" }); const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8" }; res.writeHead(200, { "Content-Type": types[path.extname(filePath)] || "application/octet-stream", "Cache-Control": "no-cache" }); fs.createReadStream(filePath).pipe(res); }
 
+/* Прокси-режим: если задан MANAGED_BACKEND_ORIGIN, весь /api/* уходит в Manus-бэкенд
+   (там живут пользователи, чаты и LLM), а своя база не нужна. Кука сессии переписывается
+   в SameSite=None и без Domain, чтобы браузер принял её на нашем домене и отправлял
+   с GitHub Pages. */
+const MANAGED_BACKEND_ORIGIN = String(process.env.MANAGED_BACKEND_ORIGIN || "").replace(/\/+$/, "");
+async function proxyToManagedBackend(req, res, url) {
+  const headers = new Headers();
+  const cookie = req.headers.cookie; if (cookie) headers.set("cookie", cookie);
+  const contentType = req.headers["content-type"]; if (contentType) headers.set("content-type", contentType);
+  const init = { method: req.method, headers, redirect: "manual" };
+  if (req.method !== "GET" && req.method !== "HEAD") { const chunks = []; for await (const chunk of req) chunks.push(chunk); init.body = Buffer.concat(chunks); }
+  const upstream = await fetch(`${MANAGED_BACKEND_ORIGIN}${url.pathname}${url.search}`, init);
+  const responseHeaders = { "Cache-Control": "no-store", ...(res._cors || {}) };
+  const upstreamType = upstream.headers.get("content-type"); if (upstreamType) responseHeaders["Content-Type"] = upstreamType;
+  const upstreamCookie = upstream.headers.get("set-cookie");
+  if (upstreamCookie) responseHeaders["Set-Cookie"] = (/SameSite=/i.test(upstreamCookie) ? upstreamCookie.replace(/SameSite=[^;]+/i, "SameSite=None") : `${upstreamCookie}; SameSite=None`).replace(/;\s*Domain=[^;]+/gi, "");
+  const body = Buffer.from(await upstream.arrayBuffer());
+  res.writeHead(upstream.status, responseHeaders); res.end(body);
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   res._cors = corsHeaders(req);
   if (req.method === "OPTIONS") { res.writeHead(204, { ...res._cors, "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "86400" }); return res.end(); }
+  if (MANAGED_BACKEND_ORIGIN && url.pathname.startsWith("/api/")) { try { return await proxyToManagedBackend(req, res, url); } catch (error) { console.error("proxy error", error); return json(res, 502, { error: "Бэкенд временно недоступен." }); } }
   try {
     if (url.pathname === "/_app/health") return json(res, 200, { ok: true, service: "komok-ai" });
     if (url.pathname === "/api/models" && req.method === "GET") return json(res, 200, { models: Object.entries(MODELS).map(([id, value]) => ({ id, ...value })) });
@@ -86,4 +107,6 @@ const server = http.createServer(async (req, res) => {
   } catch (error) { console.error(error); return json(res, 500, { error: error.message || "Внутренняя ошибка сервера." }); }
 });
 
-initDb().then(() => server.listen(PORT, "0.0.0.0", () => console.log(`komok.ai listening on ${PORT}`))).catch((error) => { console.error("Database initialization failed", error); process.exit(1); });
+/* В прокси-режиме своя база не нужна — сервер стартует без initDb. */
+const start = MANAGED_BACKEND_ORIGIN ? Promise.resolve() : initDb();
+start.then(() => server.listen(PORT, "0.0.0.0", () => console.log(`komok.ai listening on ${PORT}${MANAGED_BACKEND_ORIGIN ? ` (proxy to ${MANAGED_BACKEND_ORIGIN})` : ""}`))).catch((error) => { console.error("Database initialization failed", error); process.exit(1); });

@@ -1,6 +1,7 @@
 # Render Blueprint: бесплатный веб-сервис для komok-ai.
-# DATABASE_URL, BUILT_IN_FORGE_API_URL и BUILT_IN_FORGE_API_KEY
-# задаются в дашборде Render (sync: false — значения не хранятся в репозитории).
+# Прокси-режим: MANAGED_BACKEND_ORIGIN включён — весь /api/* уходит в Manus-бэкенд,
+# своя база не нужна (DATABASE_URL остаётся про запас, в прокси-режиме не используется).
+# BUILT_IN_FORGE_* нужны только для режима со своей базой.
 services:
   - type: web
     name: komok-ai
@@ -15,6 +16,8 @@ services:
         value: "22"
       - key: NODE_ENV
         value: production
+      - key: MANAGED_BACKEND_ORIGIN
+        value: https://komok-ifw4vnj5.manus.space
       - key: DATABASE_URL
         sync: false
       - key: BUILT_IN_FORGE_API_URL
