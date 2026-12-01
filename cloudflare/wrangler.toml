@@ -1,0 +1,8 @@
+name = "komok-ai"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Деплой: wrangler deploy (нужен аккаунт Cloudflare, карта не требуется)
+# или вставить worker.js в дашборде: Workers & Pages → Create → Worker.
+# После деплоя воркер доступен на https://komok-ai.<ваш-поддомен>.workers.dev —
+# этот адрес ставится в API_BASE в app.js для GitHub Pages.
