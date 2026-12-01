@@ -40,7 +40,9 @@ function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (char) => 
 function modelLabel(id) { return ({ "gpt-6-sol": "Komok 1", "gpt-6-luna": "Komok 1 Balanced", "gpt-5-mini": "Komok 1 Fast" })[id] || "Komok 1"; }
 function avatarStyle(index) { return ["#2858d8", "#7458d8", "#0a8f82", "#d4644c", "#c28a1a"][index % 5]; }
 function setAuthError(message = "") { $("#auth-error").textContent = message; }
-async function api(url, options = {}) { const response = await fetch(url, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Что-то пошло не так."); return data; }
+/* API: на своём домене — относительные пути, на GitHub Pages — напрямую к Netlify API. */
+const API_BASE = location.hostname.endsWith("github.io") ? "https://komok-ai.netlify.app" : "";
+async function api(url, options = {}) { const response = await fetch(API_BASE + url, { credentials: "include", headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Что-то пошло не так."); return data; }
 
 function renderAuthMode() { const signup = authMode === "signup"; $("#auth-title").textContent = signup ? "Создайте аккаунт" : "Войдите в komok.ai"; $("#auth-subtitle").textContent = signup ? "Один email — и ваше рабочее пространство готово." : "Чаты, код и агенты — собраны в одном спокойном месте."; $("#auth-submit").textContent = signup ? "Создать аккаунт" : "Войти"; $("#auth-toggle").textContent = signup ? "У меня уже есть аккаунт" : "Создать новый аккаунт"; $("#auth-password").autocomplete = signup ? "new-password" : "current-password"; }
 function showAuth() { $("#auth-screen").classList.remove("is-hidden"); $("#app-shell").classList.add("is-hidden"); $("#pages-note")?.classList.toggle("is-hidden", !location.hostname.endsWith("github.io")); renderAuthMode(); }
