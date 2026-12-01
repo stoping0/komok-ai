@@ -5,16 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="description" content="komok.ai — чат с Komok 1, код и пользовательские агенты." />
-  <link rel="stylesheet" href="/styles.css" />
-  <link rel="stylesheet" href="/ios.css" />
   <script>
-    // Платформа: выбор в настройках запоминается. iOS всегда живёт на /ios.
+    // Базовый путь сайта: корень на Netlify, подпапка /komok-ai/ на GitHub Pages.
+    // Вычисляется из адреса страницы и ставится как <base>, чтобы относительные
+    // ссылки на стили и скрипты работали и там, и там.
+    (function () {
+      var path = location.pathname;
+      if (path === "/ios" || path === "/ios/") path = "";
+      else path = path.replace(/\/ios\/?$/, "");
+      var base = path === "" ? "/" : (path.charAt(path.length - 1) === "/" ? path : path + "/");
+      window.__KOMOK_BASE__ = base;
+      var baseEl = document.createElement("base");
+      baseEl.setAttribute("href", base);
+      document.head.appendChild(baseEl);
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ios.css" />
+  <script>
+    // Платформа: выбор в настройках запоминается. iOS всегда живёт на <base>ios.
     (function () {
       try {
+        var base = window.__KOMOK_BASE__ || "/";
         var platform = localStorage.getItem("komok_platform");
-        var onIos = location.pathname === "/ios" || location.pathname === "/ios/";
+        var onIos = location.pathname === base + "ios" || location.pathname === base + "ios/";
         if (onIos) document.documentElement.classList.add("ios");
-        else if (platform === "ios") location.replace("/ios");
+        else if (platform === "ios") location.replace(base + "ios");
       } catch (e) {}
     })();
   </script>
@@ -134,7 +150,7 @@
   </div>
 
   <div id="agent-modal" class="modal-backdrop is-hidden"><section class="agent-modal"><div class="modal-header"><div><p class="eyebrow">новое пространство</p><h2>Создайте своего первого агента!</h2></div><button id="agent-modal-close" class="icon-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><form id="agent-form"><label>Аватар<div id="avatar-picker" class="avatar-picker"><button class="avatar-choice selected" data-avatar="circle" type="button"><svg class="agent-face" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="av-grad-circle" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="#9fd8ff"/><stop offset="45%" stop-color="#4aa8ff"/><stop offset="100%" stop-color="#2b7de9"/></radialGradient></defs><circle cx="24" cy="24" r="21" fill="url(#av-grad-circle)"/><g fill="#141414"><rect x="15.2" y="17" width="5.6" height="13" rx="2.8" transform="rotate(12 18 23.5)"/><rect x="27.2" y="17" width="5.6" height="13" rx="2.8" transform="rotate(12 30 23.5)"/></g></svg></button><button class="avatar-choice" data-avatar="hex" type="button"><svg class="agent-face" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="av-grad-hex" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="#8ff2d8"/><stop offset="45%" stop-color="#3fd8b0"/><stop offset="100%" stop-color="#17b78f"/></radialGradient></defs><polygon points="24,3.5 41.5,13.6 41.5,34.4 24,44.5 6.5,34.4 6.5,13.6" fill="url(#av-grad-hex)" stroke="url(#av-grad-hex)" stroke-width="4" stroke-linejoin="round"/><g fill="#141414"><rect x="15.2" y="18" width="5.6" height="13" rx="2.8" transform="rotate(12 18 24.5)"/><rect x="27.2" y="18" width="5.6" height="13" rx="2.8" transform="rotate(12 30 24.5)"/></g></svg></button><button class="avatar-choice" data-avatar="capsule" type="button"><svg class="agent-face" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="av-grad-cap" cx="35%" cy="25%" r="85%"><stop offset="0%" stop-color="#d3b3ff"/><stop offset="45%" stop-color="#a874ff"/><stop offset="100%" stop-color="#8a4dff"/></radialGradient></defs><rect x="4" y="14" width="40" height="20" rx="10" fill="url(#av-grad-cap)"/><g fill="#141414"><rect x="16.2" y="19" width="5.4" height="12" rx="2.7" transform="rotate(12 18.9 25)"/><rect x="26.4" y="19" width="5.4" height="12" rx="2.7" transform="rotate(12 29.1 25)"/></g></svg></button><button class="avatar-choice" data-avatar="cloud" type="button"><svg class="agent-face" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="av-grad-cloud" cx="38%" cy="28%" r="80%"><stop offset="0%" stop-color="#a5d2ff"/><stop offset="45%" stop-color="#5aa5ff"/><stop offset="100%" stop-color="#2f7fe8"/></radialGradient></defs><g fill="url(#av-grad-cloud)"><circle cx="16" cy="30" r="8.5"/><circle cx="32" cy="30" r="8.5"/><circle cx="24" cy="20" r="10"/></g><g fill="#fff"><rect x="16.4" y="20" width="5.4" height="12" rx="2.7" transform="rotate(12 19.1 26)"/><rect x="26.2" y="20" width="5.4" height="12" rx="2.7" transform="rotate(12 28.9 26)"/></g></svg></button></div></label><label>Название<input id="agent-name" type="text" placeholder="Например, Редактор" maxlength="40" required /></label><label>Модель<select id="agent-model"><option value="gpt-6-sol">Komok 1 · coding core</option><option value="gpt-6-luna">Komok 1 Balanced</option><option value="gpt-5-mini">Komok 1 Fast</option></select></label><label>Инструкции<textarea id="agent-instructions" rows="4" placeholder="Каким должен быть этот агент? Например: отвечай как внимательный редактор..."></textarea></label><div class="modal-footer"><span>Можно изменить позже в меню ···</span><button class="primary-btn" type="submit">Создать агента <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button></div></form></section></div>
-  <script src="/liquid-glass.js"></script>
-  <script src="/app.js"></script>
+  <script src="liquid-glass.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

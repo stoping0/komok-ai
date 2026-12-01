@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>komok.ai</title>
+  <script>
+    // GitHub Pages: неизвестный путь (например /komok-ai/ios) — обратно на главную.
+    // Оттуда страница сама вернёт на /ios, если в настройках выбрана платформа iOS.
+    (function () {
+      var path = location.pathname.replace(/\/ios\/?$/, "");
+      var base = path === "" ? "/" : (path.charAt(path.length - 1) === "/" ? path : path + "/");
+      location.replace(base);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

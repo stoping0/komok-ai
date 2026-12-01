@@ -12,11 +12,15 @@
 
   /* ---------- Платформа ---------- */
   var PLATFORM_KEY = "komok_platform";
+  // Базовый путь задаёт inline-скрипт в index.html: "/" на Netlify,
+  // "/komok-ai/" на GitHub Pages.
+  function basePath() { return window.__KOMOK_BASE__ || "/"; }
   function getPlatform() {
     try { return localStorage.getItem(PLATFORM_KEY) || "web"; } catch (e) { return "web"; }
   }
   function isIosPath() {
-    return location.pathname === "/ios" || location.pathname === "/ios/";
+    var base = basePath();
+    return location.pathname === base + "ios" || location.pathname === base + "ios/";
   }
   function applyIosClass() {
     if (isIosPath()) {
@@ -29,9 +33,9 @@
     isIos: function () { return getPlatform() === "ios" || isIosPath(); },
     set: function (platform) {
       try { localStorage.setItem(PLATFORM_KEY, platform); } catch (e) {}
-      // Выбранная платформа запоминается: iOS всегда живёт на /ios.
-      if (platform === "ios" && !isIosPath()) location.assign("/ios");
-      else if (platform !== "ios" && isIosPath()) location.assign("/");
+      // Выбранная платформа запоминается: iOS всегда живёт на <base>ios.
+      if (platform === "ios" && !isIosPath()) location.assign(basePath() + "ios");
+      else if (platform !== "ios" && isIosPath()) location.assign(basePath());
       else applyIosClass();
     },
   };
