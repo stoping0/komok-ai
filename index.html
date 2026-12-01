@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef3ff" />
+  <meta name="description" content="komok.ai — спокойный чат, код и пользовательские агенты." />
+  <link rel="stylesheet" href="/styles.css" />
+  <title>komok.ai</title>
+</head>
+<body>
+  <svg class="filters" aria-hidden="true">
+    <filter id="container-glass" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.008" numOctaves="2" seed="92" result="noise" />
+      <feGaussianBlur in="noise" stdDeviation="0.02" result="blur" />
+      <feDisplacementMap in="SourceGraphic" in2="blur" scale="77" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="btn-glass" primitiveUnits="objectBoundingBox">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="24" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.035" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <main id="auth-screen" class="auth-screen">
+    <div class="auth-glow glow-a"></div><div class="auth-glow glow-b"></div>
+    <section class="auth-card glass-card">
+      <div class="brand-lockup"><div class="brand-mark"><span></span><span></span><span></span></div><span>komok<span class="brand-dot">.</span>ai</span></div>
+      <div class="auth-copy"><p class="eyebrow">личный AI-пространство</p><h1 id="auth-title">Войдите в komok.ai</h1><p id="auth-subtitle">Чаты, код и агенты — собраны в одном спокойном месте.</p></div>
+      <form id="auth-form" class="auth-form">
+        <label>Email<input id="auth-email" type="email" placeholder="you@example.com" autocomplete="email" required /></label>
+        <label>Пароль<input id="auth-password" type="password" placeholder="Минимум 8 символов" autocomplete="current-password" required /></label>
+        <button class="primary-btn liquid-btn" type="submit"><span id="auth-submit">Войти</span><span class="btn-arrow">↗</span></button>
+      </form>
+      <p id="auth-error" class="form-error" role="alert"></p>
+      <button id="auth-toggle" class="text-btn" type="button">Создать новый аккаунт</button>
+      <p class="auth-note"><span class="secure-dot"></span>Сессия хранится на сервере. Google OAuth не используется.</p>
+    </section>
+    <p class="auth-footer">Komok 1 · точный ответ без лишнего шума</p>
+  </main>
+
+  <div id="app-shell" class="app-shell is-hidden">
+    <aside id="sidebar" class="sidebar glass-panel">
+      <div class="sidebar-top"><div class="brand-lockup compact"><div class="brand-mark"><span></span><span></span><span></span></div><span>komok<span class="brand-dot">.</span>ai</span></div><button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Закрыть меню">×</button></div>
+      <button id="new-chat-btn" class="new-chat-btn liquid-btn" type="button"><span class="plus-icon">+</span><span>Новый чат</span><kbd>⌘ K</kbd></button>
+      <div class="nav-label">Пространства</div>
+      <nav class="side-nav"><button class="side-link active" data-view="chats" type="button"><span class="nav-icon">◌</span>Чаты</button><button class="side-link" data-view="agents" type="button"><span class="nav-icon">✦</span>Агенты <span class="nav-count" id="agent-count">0</span></button></nav>
+      <div class="nav-label agent-label">Мои агенты</div><div id="agent-list" class="agent-list"></div><button id="create-agent-side" class="agent-add glass-btn" type="button"><span>+</span>Создать агента</button>
+      <div class="sidebar-bottom"><button id="profile-btn" class="profile-chip glass-btn" type="button"><span id="profile-avatar" class="mini-avatar">K</span><span class="profile-copy"><strong id="profile-name">Komok user</strong><small id="profile-email">email</small></span><span class="more-icon">···</span></button><div id="profile-menu" class="popover profile-menu is-hidden"><button id="theme-btn" type="button">◐ <span>Сменить тему</span></button><button id="logout-btn" type="button">↪ <span>Выйти</span></button></div></div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar"><button id="sidebar-open" class="icon-btn mobile-only" type="button" aria-label="Открыть меню">☰</button><div class="topbar-title"><span class="live-orb"></span><div><strong id="view-title">Чаты</strong><small id="view-subtitle">Komok 1 online</small></div></div><div class="topbar-actions"><button id="agent-settings-btn" class="icon-btn is-hidden" type="button" aria-label="Настройки агента">···</button><button id="top-profile-btn" class="top-avatar" type="button">K</button></div></header>
+      <div id="agent-menu" class="popover agent-menu is-hidden"><label>Модель агента<select id="agent-model-select"><option value="gpt-6-sol">Komok 1 · coding core</option><option value="gpt-6-luna">Komok 1 Balanced</option><option value="gpt-5-mini">Komok 1 Fast</option></select></label><button id="agent-back-btn" type="button">← Назад к чатам</button></div>
+      <div id="profile-popover" class="popover top-profile-menu is-hidden"><strong id="popover-email">email</strong><button id="popover-theme-btn" type="button">◐ Тема</button><button id="popover-logout-btn" type="button">↪ Выйти</button></div>
+
+      <div id="chat-view" class="content-view">
+        <div id="empty-state" class="empty-state"><div class="empty-orbit"><div class="orbit-core">✦</div><i></i><i></i><i></i></div><p class="eyebrow">komok 1</p><h1>С чего начнём?</h1><p>Напишите задачу. Я помогу собрать мысль, таблицу или рабочий код.</p><div class="prompt-grid"><button class="suggestion glass-btn" data-prompt="Сделай короткий план проекта с этапами и рисками."><span>↗</span><strong>Собрать план</strong><small>Этапы и решения</small></button><button class="suggestion glass-btn" data-prompt="Напиши аккуратную таблицу сравнения трёх подходов к задаче."><span>▦</span><strong>Создать таблицу</strong><small>Данные в сообщении</small></button><button class="suggestion glass-btn" data-prompt="Напиши небольшой пример кода на TypeScript и объясни ключевые решения."><span>&lt;/&gt;</span><strong>Написать код</strong><small>Много языков</small></button></div></div>
+        <div id="messages" class="messages is-hidden"></div>
+        <div id="welcome-view" class="welcome-view is-hidden"><div id="welcome-avatar" class="welcome-avatar">✦</div><div class="welcome-sparkle">✦</div><p class="eyebrow">новый агент создан</p><h1 id="welcome-title">Добро пожаловать, надеюсь тут будет не скучно!</h1><p id="welcome-subtitle">Агент готов к первой задаче.</p><button id="welcome-go-btn" class="primary-btn liquid-btn" type="button">Открыть чаты <span>↗</span></button></div>
+        <form id="composer" class="composer glass-card"><div class="composer-tools"><button class="composer-icon" type="button" aria-label="Прикрепить файл">＋</button><span id="composer-agent" class="composer-agent">Komok 1</span></div><textarea id="message-input" rows="1" placeholder="Напишите сообщение..." aria-label="Сообщение"></textarea><div class="composer-bottom"><span class="composer-hint">Shift + Enter — новая строка</span><div class="composer-actions"><button id="voice-btn" class="composer-icon" type="button" aria-label="Голосовой ввод">◌</button><button id="send-btn" class="send-btn liquid-btn" type="submit" aria-label="Отправить">↑</button></div></div></form>
+      </div>
+      <div id="agents-view" class="content-view is-hidden"><div class="agents-header"><div><p class="eyebrow">личные помощники</p><h1>Ваши агенты</h1><p>Создайте отдельный характер для каждой задачи.</p></div><button id="create-agent-main" class="primary-btn liquid-btn" type="button">Новый агент <span>+</span></button></div><div id="agents-grid" class="agents-grid"></div></div>
+    </section>
+  </div>
+
+  <div id="agent-modal" class="modal-backdrop is-hidden"><section class="agent-modal glass-card"><div class="modal-header"><div><p class="eyebrow">новое пространство</p><h2>Создайте своего первого агента!</h2></div><button id="agent-modal-close" class="icon-btn" type="button">×</button></div><form id="agent-form"><label>Аватар<div id="avatar-picker" class="avatar-picker"><button class="avatar-choice selected" data-avatar="◒" type="button">◒</button><button class="avatar-choice" data-avatar="✦" type="button">✦</button><button class="avatar-choice" data-avatar="◌" type="button">◌</button><button class="avatar-choice" data-avatar="⌁" type="button">⌁</button><button class="avatar-choice" data-avatar="◆" type="button">◆</button><button class="avatar-choice" data-avatar="☼" type="button">☼</button></div></label><label>Название<input id="agent-name" type="text" placeholder="Например, Редактор" maxlength="40" required /></label><label>Модель<select id="agent-model"><option value="gpt-6-sol">Komok 1 · coding core</option><option value="gpt-6-luna">Komok 1 Balanced</option><option value="gpt-5-mini">Komok 1 Fast</option></select></label><label>Инструкции<textarea id="agent-instructions" rows="4" placeholder="Каким должен быть этот агент? Например: отвечай как внимательный редактор..."></textarea></label><div class="modal-footer"><span>Можно изменить позже в меню ···</span><button class="primary-btn liquid-btn" type="submit">Создать агента <span>↗</span></button></div></form></section></div>
+  <script src="/app.js"></script>
+</body>
+</html>
