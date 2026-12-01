@@ -1,0 +1,10 @@
+name = "komok-ai"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-01"
+
+# Копия конфига в корне репозитория: сборка Cloudflare (Git-подключение)
+# запускается из корня (Root directory /) и ищет wrangler.toml именно там,
+# поэтому конфиг из cloudflare/wrangler.toml она не видит и падает на шаге
+# Deploying. Код воркера остаётся в cloudflare/worker.js — этот файл только
+# указывает на него. При изменении имени/даты держать в синхроне с
+# cloudflare/wrangler.toml.
