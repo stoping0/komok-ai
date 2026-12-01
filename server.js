@@ -19,10 +19,16 @@ function db() {
   if (!pool) {
     const url = process.env.DATABASE_URL || process.env.DRIZZLE_DATABASE_URL;
     if (!url) throw new Error("Managed database is not configured.");
-    pool = mysql.createPool({ uri: url, waitForConnections: true, connectionLimit: 8, maxIdle: 4, idleTimeout: 240000, enableKeepAlive: true });
+    /* TiDB Cloud требует TLS; для остальных MySQL — обычное подключение. */
+    const host = new URL(url).hostname;
+    const ssl = host.endsWith(".tidbcloud.com") ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : undefined;
+    pool = mysql.createPool({ uri: url, ...(ssl ? { ssl } : {}), waitForConnections: true, connectionLimit: 8, maxIdle: 4, idleTimeout: 240000, enableKeepAlive: true });
   }
   return pool;
 }
+/* CORS: фронт на GitHub Pages ходит в этот API с другого домена. */
+const ALLOWED_ORIGINS = ["https://stoping0.github.io", "https://komok-ai.netlify.app"];
+function corsHeaders(req) { const origin = req.headers.origin || ""; const headers = { Vary: "Origin" }; if (ALLOWED_ORIGINS.includes(origin)) { headers["Access-Control-Allow-Origin"] = origin; headers["Access-Control-Allow-Credentials"] = "true"; } return headers; }
 async function initDb() {
   const connection = await db().getConnection();
   try {
@@ -41,7 +47,7 @@ function passwordMatches(password, record) { const derived = crypto.scryptSync(p
 function avatarFor(email) { const colors = ["#2858d8", "#7458d8", "#0a8f82", "#d4644c", "#c28a1a"]; const index = [...email].reduce((sum, char) => sum + char.charCodeAt(0), 0) % colors.length; return { initials: email.slice(0, 2).toUpperCase(), color: colors[index] }; }
 function publicUser(row) { return row ? { id: row.id, email: row.email, name: row.name, avatar: typeof row.avatar_json === "string" ? JSON.parse(row.avatar_json) : row.avatar_json } : null; }
 async function userFromRequest(req) { const token = parseCookies(req).komok_session; if (!token) return null; const [rows] = await db().query("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.expires_at > NOW()", [token]); return rows[0] || null; }
-function json(res, status, data, headers = {}) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers }); res.end(JSON.stringify(data)); }
+function json(res, status, data, headers = {}) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...(res._cors || {}), ...headers }); res.end(JSON.stringify(data)); }
 function readBody(req) { return new Promise((resolve, reject) => { let raw = ""; req.on("data", (chunk) => { raw += chunk; if (raw.length > 2 * 1024 * 1024) reject(new Error("Payload too large")); }); req.on("end", () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new Error("Invalid JSON")); } }); req.on("error", reject); }); }
 async function callKomok(messages, model, agentInstructions) {
   const base = String(process.env.BUILT_IN_FORGE_API_URL || "").replace(/\/+$/, ""); const key = String(process.env.BUILT_IN_FORGE_API_KEY || "");
@@ -54,6 +60,8 @@ function serveStatic(req, res, pathname) { const requested = pathname === "/" ||
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  res._cors = corsHeaders(req);
+  if (req.method === "OPTIONS") { res.writeHead(204, { ...res._cors, "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "86400" }); return res.end(); }
   try {
     if (url.pathname === "/_app/health") return json(res, 200, { ok: true, service: "komok-ai" });
     if (url.pathname === "/api/models" && req.method === "GET") return json(res, 200, { models: Object.entries(MODELS).map(([id, value]) => ({ id, ...value })) });
