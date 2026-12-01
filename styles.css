@@ -203,14 +203,19 @@ h1,h2,p{margin-top:0}
 .platform-check svg{width:14px;height:14px}
 .popover button svg{width:15px;height:15px;flex:none}
 .message-avatar svg{width:14px;height:14px}
+.message-avatar svg.agent-face{width:28px;height:28px}
 .welcome-avatar svg{width:38px;height:38px}
+.welcome-avatar svg.agent-face{width:88px;height:88px}
 .model-chevron svg{width:14px;height:14px}
 .model-chevron{display:inline-flex}
 .more-icon svg{width:16px;height:16px}
 .primary-btn svg{width:16px;height:16px}
 .avatar-choice svg{width:20px;height:20px}
+.avatar-choice svg.agent-face{width:34px;height:34px}
 .agent-avatar svg{width:14px;height:14px}
+.agent-avatar svg.agent-face{width:26px;height:26px}
 .agent-card-avatar svg{width:24px;height:24px}
+.agent-card-avatar svg.agent-face{width:48px;height:48px}
 .agent-card button svg{width:14px;height:14px;vertical-align:-2px}
 .open-agent svg{width:14px;height:14px;vertical-align:-2px}
 #empty-create-agent svg{width:16px;height:16px;vertical-align:-3px}
@@ -251,3 +256,7 @@ h1,h2,p{margin-top:0}
 [data-theme="dim"] .brand-mark,[data-theme="dim"] .primary-btn,[data-theme="dim"] .send-btn,[data-theme="dim"] .message-avatar,[data-theme="dim"] .welcome-avatar,[data-theme="dim"] .agent-card-avatar,[data-theme="dim"] .top-avatar,[data-theme="dim"] .avatar-choice.selected{background:#fff;color:#000}
 [data-theme="dim"] .nav-count{background:#2f2f2f;color:var(--muted)}
 [data-theme="dim"] .bubble code:not(pre code){background:rgba(255,255,255,.12)}
+/* Лица агентов: у иконки свой цветной фон, чёрный/белый кружок-подложка не нужен */
+svg.agent-face{display:block}
+.agent-avatar:has(.agent-face),.message-avatar:has(.agent-face),.agent-card-avatar:has(.agent-face),.welcome-avatar:has(.agent-face){background:transparent;box-shadow:none}
+[data-theme="dim"] .agent-avatar:has(.agent-face),[data-theme="dim"] .message-avatar:has(.agent-face),[data-theme="dim"] .agent-card-avatar:has(.agent-face),[data-theme="dim"] .welcome-avatar:has(.agent-face){background:transparent}
