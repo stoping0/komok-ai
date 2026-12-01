@@ -258,6 +258,8 @@ h1,h2,p{margin-top:0}
 [data-theme="dim"] .bubble code:not(pre code){background:rgba(255,255,255,.12)}
 /* Лица агентов: у иконки свой цветной фон, чёрный/белый кружок-подложка не нужен */
 svg.agent-face{display:block}
+.pages-note{font-size:13px;line-height:1.5;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 0}
+.pages-note a{color:var(--ink);font-weight:600}
 .agent-avatar:has(.agent-face),.message-avatar:has(.agent-face),.agent-card-avatar:has(.agent-face),.welcome-avatar:has(.agent-face){background:transparent;box-shadow:none}
 [data-theme="dim"] .agent-avatar:has(.agent-face),[data-theme="dim"] .message-avatar:has(.agent-face),[data-theme="dim"] .agent-card-avatar:has(.agent-face),[data-theme="dim"] .welcome-avatar:has(.agent-face){background:transparent}
 /* Шапка агента сверху чата: большое лицо и имя, как в приложении */
