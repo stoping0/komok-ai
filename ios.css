@@ -1,20 +1,73 @@
 /* ============================================================
    komok.ai — iOS 26 / Liquid Glass. Только для /ios.
    Настоящий Liquid Glass = 4 слоя (по Apple HIG, WWDC 2025):
-     1. frost — маленький блюр (2–6px) + saturate(160%)
-     2. tint — лёгкая вуаль
-     3. мягкий блик сверху (без белой обводки и кольца-кромки)
+     1. frost — блюр 18px + saturate(180%) + лёгкий brightness
+     2. tint — вуаль поверх фона (переменная --lg-glass)
+     3. блик сверху + кромка: inset-тени и ::before/::after.
+        Блик следует за пальцем/курсором (--lg-x/--lg-y из
+        liquid-glass.js), белой обводки-кольца нет.
      4. рефракция у края — SVG feDisplacementMap по SDF-карте
         (liquid-glass.js). Работает только в Chromium: все браузеры
         на iOS — WebKit, там рефракция невозможна (WebKit bug 245510),
         поэтому слои 1–3 обязаны выглядеть законченно сами по себе.
    По HIG стекло — только на функциональном слое (панели, композер,
    поповеры), никогда на контенте (сообщения, карточки — плоские).
+   Темы: тёмная (dim, по умолчанию) и светлая (light) — обе
+   полноценные, переключаются кнопкой «Сменить тему» и запоминаются.
    ============================================================ */
+
+/* --- Переменные стекла: тёмная тема (по умолчанию) --- */
+html.ios{
+  --bg:#0b0e1a; --ink:#f5f7ff; --muted:rgba(245,247,255,.68); --muted-2:rgba(245,247,255,.45);
+  --sidebar-bg:rgb(16 18 32 / .55); --surface:rgb(22 24 40 / .6); --surface-2:rgb(255 255 255 / .08);
+  --lg-ink:#f5f7ff; --lg-muted:rgba(245,247,255,.68); --lg-muted-2:rgba(245,247,255,.45);
+  --lg-glass:rgb(255 255 255 / .10);
+  --lg-glass-strong:rgb(255 255 255 / .14);
+  --lg-soft:rgb(255 255 255 / .08);
+  --lg-soft-strong:rgb(255 255 255 / .14);
+  --lg-hover:rgb(255 255 255 / .12);
+  --lg-border:rgb(255 255 255 / .14);
+  --lg-rim:rgb(255 255 255 / .16);
+  --lg-highlight:rgb(255 255 255 / .38);
+  --lg-shadow:0 10px 30px rgb(0 0 0 / .25);
+  --lg-shadow-strong:0 12px 36px rgb(0 0 0 / .35);
+  --lg-btn-bg:#fff; --lg-btn-ink:#000;
+  --lg-sidebar:rgb(16 18 32 / .55);
+  --lg-code-bg:rgb(255 255 255 / .14);
+  --lg-input:rgb(255 255 255 / .10);
+  --lg-input-border:rgb(255 255 255 / .20);
+  --lg-modal-backdrop:rgb(5 6 16 / .45);
+}
+
+/* --- Светлая тема: белые обои, белое стекло, тёмный текст --- */
+html.ios[data-theme="light"]{
+  --bg:#eef1ff; --ink:#14151a; --muted:rgba(20,21,26,.62); --muted-2:rgba(20,21,26,.42);
+  --sidebar-bg:rgb(255 255 255 / .55); --surface:rgb(255 255 255 / .65); --surface-2:rgb(255 255 255 / .5);
+  --lg-ink:#14151a; --lg-muted:rgba(20,21,26,.62); --lg-muted-2:rgba(20,21,26,.42);
+  --lg-glass:rgb(255 255 255 / .55);
+  --lg-glass-strong:rgb(255 255 255 / .68);
+  --lg-soft:rgb(255 255 255 / .55);
+  --lg-soft-strong:rgb(255 255 255 / .72);
+  --lg-hover:rgb(20 21 26 / .07);
+  --lg-border:rgb(20 21 26 / .10);
+  --lg-rim:rgb(255 255 255 / .65);
+  --lg-highlight:rgb(255 255 255 / .65);
+  --lg-shadow:0 10px 30px rgb(31 38 135 / .14);
+  --lg-shadow-strong:0 12px 36px rgb(31 38 135 / .18);
+  --lg-btn-bg:#111318; --lg-btn-ink:#fff;
+  --lg-sidebar:rgb(255 255 255 / .55);
+  --lg-code-bg:rgb(20 21 26 / .08);
+  --lg-input:rgb(255 255 255 / .6);
+  --lg-input-border:rgb(20 21 26 / .16);
+  --lg-modal-backdrop:rgb(20 21 26 / .28);
+}
 
 /* --- Обои: стеклу нужно, что преломлять --- */
 html.ios body{
   background:#0b0e1a;
+}
+html.ios[data-theme="light"] body{
+  background:#eef1ff;
 }
 html.ios body::before{
   content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
@@ -25,58 +78,85 @@ html.ios body::before{
     radial-gradient(480px 420px at 95% 85%, rgba(255,170,60,.5), transparent 65%),
     linear-gradient(160deg,#141831,#1d1440 55%,#0b0e1a);
 }
+html.ios[data-theme="light"] body::before{
+  background:
+    radial-gradient(600px 480px at 12% -10%, rgba(88,120,255,.45), transparent 65%),
+    radial-gradient(520px 520px at 88% 8%, rgba(255,92,168,.38), transparent 65%),
+    radial-gradient(700px 600px at 55% 110%, rgba(64,224,196,.38), transparent 65%),
+    radial-gradient(480px 420px at 95% 85%, rgba(255,170,60,.35), transparent 65%),
+    linear-gradient(160deg,#f6f8ff,#e9edff 55%,#dde6ff);
+}
 html.ios .app-shell{position:relative;z-index:1;background:transparent}
-html.ios{--bg:#0b0e1a;--ink:#f5f7ff;--muted:rgba(245,247,255,.68);--muted-2:rgba(245,247,255,.45)}
 
-/* --- Базовый материал Liquid Glass (слои 1–3) ---
-   Белой обводки нет: ни hairline-кромки, ни градиентного кольца —
-   только мягкий блик сверху и тень. Край стекла читается за счёт
-   рефракции и тинта, а не за счёт белой окантовки. */
+/* --- Базовый материал Liquid Glass (слои 1–3) --- */
 html.ios [data-lg],
 html.ios .popover,
 html.ios .agent-modal{
   position:relative; isolation:isolate;
-  background:rgb(255 255 255 / .10);           /* tint, regular-вариант */
-  -webkit-backdrop-filter:blur(6px) saturate(160%);
-  backdrop-filter:blur(6px) saturate(160%);
-  box-shadow:0 10px 30px rgb(0 0 0 / .25);      /* lift off the page */
+  background:var(--lg-glass);
+  -webkit-backdrop-filter:blur(18px) saturate(180%) brightness(1.04);
+  backdrop-filter:blur(18px) saturate(180%) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .45),
+    inset 0 -1px 0 rgb(255 255 255 / .08),
+    inset 0 0 0 1px var(--lg-rim),
+    var(--lg-shadow);
+  transition:background .3s ease, box-shadow .3s ease;
 }
-/* Блик сверху-слева (свет 135°) */
+/* Блик сверху (свет 135°), следует за указателем через --lg-x/--lg-y */
 html.ios [data-lg]::before,
 html.ios .popover::before,
 html.ios .agent-modal::before{
   content:""; position:absolute; inset:0; border-radius:inherit;
   pointer-events:none; z-index:1;
-  background:radial-gradient(120% 70% at 25% 0%, rgb(255 255 255 / .35), transparent 55%);
+  background:radial-gradient(120% 70% at var(--lg-x,25%) var(--lg-y,0%), var(--lg-highlight), transparent 55%);
 }
-/* Градиентное кольцо-кромка убрано по просьбе пользователя:
-   никакой белой обводки вокруг стекла. */
+/* Кромка: мягкое свечение по краю стекла, без белой обводки-кольца */
+html.ios [data-lg]::after,
+html.ios .popover::after,
+html.ios .agent-modal::after{
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  pointer-events:none; z-index:1;
+  background:linear-gradient(135deg, rgb(255 255 255 / .22), transparent 32%, transparent 68%, rgb(255 255 255 / .10));
+  opacity:.7;
+}
 /* Слой 4: рефракция (только Chromium, включается из liquid-glass.js) */
 html.ios .is-refracting{
-  -webkit-backdrop-filter:url(#lg-refract) blur(1px) saturate(160%);
-  backdrop-filter:url(#lg-refract) blur(1px) saturate(160%);
+  -webkit-backdrop-filter:url(#lg-refract) blur(1px) saturate(180%) brightness(1.04);
+  backdrop-filter:url(#lg-refract) blur(1px) saturate(180%) brightness(1.04);
+}
+/* Нажатие на стекло — лёгкое «вдавливание», как в iOS 26 */
+html.ios [data-lg]:active{
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .35),
+    inset 0 2px 8px rgb(0 0 0 / .08),
+    inset 0 0 0 1px var(--lg-rim),
+    0 4px 16px rgb(0 0 0 / .18);
 }
 
 /* --- Функциональный слой в стекле --- */
 html.ios .topbar{
   margin:12px 16px 0; border-radius:999px; height:52px;
-  color:#fff; border:0;
+  color:var(--lg-ink); border:0;
 }
 html.ios .composer{
   border:0; border-radius:32px; margin-bottom:16px;
-  background:rgb(255 255 255 / .12);
-  box-shadow:0 12px 36px rgb(0 0 0 / .35);
+  background:var(--lg-glass-strong);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .45),
+    inset 0 0 0 1px var(--lg-rim),
+    var(--lg-shadow-strong);
 }
-html.ios .composer textarea{color:#fff}
-html.ios .composer textarea::placeholder{color:rgba(255,255,255,.55)}
-html.ios .composer-note{color:rgba(255,255,255,.45)}
-html.ios .composer-icon{color:rgba(255,255,255,.85)}
-html.ios .composer-icon:hover{background:rgb(255 255 255 / .14);color:#fff}
-html.ios .composer-agent{color:rgba(255,255,255,.65)}
+html.ios .composer textarea{color:var(--lg-ink)}
+html.ios .composer textarea::placeholder{color:var(--lg-muted-2)}
+html.ios .composer-note{color:var(--lg-muted-2)}
+html.ios .composer-icon{color:var(--lg-muted)}
+html.ios .composer-icon:hover{background:var(--lg-hover);color:var(--lg-ink)}
+html.ios .composer-agent{color:var(--lg-muted)}
 
 /* Сайдбар — тонкий материал (не Liquid Glass, это навигация, не контрол) */
 html.ios .sidebar{
-  background:rgb(16 18 32 / .55);
+  background:var(--lg-sidebar);
   -webkit-backdrop-filter:blur(20px) saturate(180%);
   backdrop-filter:blur(20px) saturate(180%);
 }
@@ -85,59 +165,62 @@ html.ios .chat-history-item:hover, html.ios .chat-history-item.active,
 html.ios .agent-row:hover, html.ios .agent-row.active,
 html.ios .profile-chip:hover, html.ios .agent-add:hover,
 html.ios .new-chat-btn:hover, html.ios .icon-btn:hover, html.ios .model-btn:hover{
-  background:rgb(255 255 255 / .12); color:#fff;
+  background:var(--lg-hover); color:var(--lg-ink);
 }
-html.ios .nav-count{background:rgb(255 255 255 / .16);color:#fff}
-html.ios .icon-btn{color:rgba(255,255,255,.8)}
-html.ios .icon-btn:hover{color:#fff}
-html.ios .model-btn{color:#fff}
-html.ios .model-chevron{color:rgba(255,255,255,.6)}
-html.ios .live-pill{background:rgb(255 255 255 / .12);color:rgba(255,255,255,.75)}
-html.ios .top-avatar{background:rgb(255 255 255 / .2);color:#fff}
-html.ios .mini-avatar, html.ios .message-avatar{background:rgb(255 255 255 / .22);color:#fff}
+html.ios .nav-count{background:var(--lg-soft);color:var(--lg-ink)}
+html.ios .icon-btn{color:var(--lg-muted)}
+html.ios .icon-btn:hover{color:var(--lg-ink)}
+html.ios .model-btn{color:var(--lg-ink)}
+html.ios .model-chevron{color:var(--lg-muted-2)}
+html.ios .live-pill{background:var(--lg-soft);color:var(--lg-muted)}
+html.ios .top-avatar{background:var(--lg-soft-strong);color:var(--lg-ink)}
+html.ios .mini-avatar, html.ios .message-avatar{background:var(--lg-soft-strong);color:var(--lg-ink)}
 
 /* --- Контент — плоский, без стекла (по HIG) --- */
-html.ios .message.user .bubble{background:rgb(255 255 255 / .14);color:#fff}
-html.ios .bubble a{color:#fff}
-html.ios .bubble code:not(pre code){background:rgb(255 255 255 / .14)}
+html.ios .message.user .bubble{background:var(--lg-soft-strong);color:var(--lg-ink)}
+html.ios .bubble a{color:var(--lg-ink)}
+html.ios .bubble code:not(pre code){background:var(--lg-code-bg)}
 html.ios .suggestion{
-  background:rgb(255 255 255 / .08); border-color:rgb(255 255 255 / .14); color:#fff;
+  background:var(--lg-soft); border-color:var(--lg-border); color:var(--lg-ink);
 }
-html.ios .suggestion:hover{background:rgb(255 255 255 / .13)}
-html.ios .suggestion small{color:rgba(255,255,255,.6)}
-html.ios .empty-state h1{color:#fff}
-html.ios .typing{color:rgba(255,255,255,.65)}
-html.ios .typing i{background:#fff}
-html.ios .primary-btn{background:#fff;color:#000}
-html.ios .send-btn{background:#fff;color:#000}
-html.ios .agent-card{background:rgb(255 255 255 / .08);border-color:rgb(255 255 255 / .14)}
-html.ios .agent-card p{color:rgba(255,255,255,.65)}
-html.ios .agent-card button{color:#fff}
-html.ios .agent-header{border-bottom-color:rgb(255 255 255 / .12)}
-html.ios .agent-header-name{color:#fff}
-html.ios .agent-header-sub{color:rgb(255 255 255 / .65)}
-html.ios .agents-header p:last-child{color:rgba(255,255,255,.65)}
-html.ios .popover button{color:#fff}
-html.ios .popover button:hover{background:rgb(255 255 255 / .12)}
-html.ios .popover button small{color:rgba(255,255,255,.55)}
-html.ios .popover strong{color:rgba(255,255,255,.7)}
-html.ios .popover-section{color:rgba(255,255,255,.5)}
-html.ios .popover select{background:rgb(255 255 255 / .1);color:#fff;border-color:rgb(255 255 255 / .2)}
+html.ios .suggestion:hover{background:var(--lg-soft-strong)}
+html.ios .suggestion small{color:var(--lg-muted)}
+html.ios .empty-state h1{color:var(--lg-ink)}
+html.ios .typing{color:var(--lg-muted)}
+html.ios .typing i{background:var(--lg-ink)}
+html.ios .primary-btn{background:var(--lg-btn-bg);color:var(--lg-btn-ink)}
+html.ios .send-btn{background:var(--lg-btn-bg);color:var(--lg-btn-ink)}
+html.ios .agent-card{background:var(--lg-soft);border-color:var(--lg-border)}
+html.ios .agent-card p{color:var(--lg-muted)}
+html.ios .agent-card button{color:var(--lg-ink)}
+html.ios .agent-header{border-bottom-color:var(--lg-border)}
+html.ios .agent-header-name{color:var(--lg-ink)}
+html.ios .agent-header-sub{color:var(--lg-muted)}
+html.ios .agents-header p:last-child{color:var(--lg-muted)}
+html.ios .popover button{color:var(--lg-ink)}
+html.ios .popover button:hover{background:var(--lg-hover)}
+html.ios .popover button small{color:var(--lg-muted-2)}
+html.ios .popover strong{color:var(--lg-muted)}
+html.ios .popover-section{color:var(--lg-muted-2)}
+html.ios .popover select{background:var(--lg-input);color:var(--lg-ink);border-color:var(--lg-input-border)}
 html.ios .agent-modal input, html.ios .agent-modal textarea, html.ios .agent-modal select{
-  background:rgb(255 255 255 / .08); border-color:rgb(255 255 255 / .18); color:#fff;
+  background:var(--lg-input); border-color:var(--lg-input-border); color:var(--lg-ink);
 }
-html.ios .agent-modal label{color:#fff}
-html.ios .agent-modal{color:#fff}
+html.ios .agent-modal label{color:var(--lg-ink)}
+html.ios .agent-modal{color:var(--lg-ink)}
 html.ios .auth-screen{background:transparent}
-html.ios .auth-card{color:#fff}
-html.ios .auth-copy p:last-child{color:rgba(255,255,255,.65)}
-html.ios .auth-form label{color:#fff}
-html.ios .auth-form input{background:rgb(255 255 255 / .1);border-color:rgb(255 255 255 / .2);color:#fff}
-html.ios .auth-form input::placeholder{color:rgba(255,255,255,.45)}
-html.ios .text-btn{color:#fff}
-html.ios .auth-note{color:rgba(255,255,255,.55)}
-html.ios .auth-footer{color:rgba(255,255,255,.45)}
-html.ios .modal-backdrop{background:rgb(5 6 16 / .45)}
+html.ios .auth-card{color:var(--lg-ink)}
+html.ios .auth-copy p:last-child{color:var(--lg-muted)}
+html.ios .auth-form label{color:var(--lg-ink)}
+html.ios .auth-form input{background:var(--lg-input);border-color:var(--lg-input-border);color:var(--lg-ink)}
+html.ios .auth-form input::placeholder{color:var(--lg-muted-2)}
+html.ios .text-btn{color:var(--lg-ink)}
+html.ios .auth-note{color:var(--lg-muted-2)}
+html.ios .auth-footer{color:var(--lg-muted-2)}
+html.ios .modal-backdrop{background:var(--lg-modal-backdrop)}
+/* В светлой теме фирменный знак и кнопки остаются чёрно-белыми, как в вебе */
+html.ios[data-theme="light"] .brand-mark{background:#000}
+html.ios[data-theme="light"] .brand-mark span{background:#fff}
 
 /* Доступность: без прозрачности — сплошная подложка */
 @media (prefers-reduced-transparency: reduce){
@@ -145,9 +228,13 @@ html.ios .modal-backdrop{background:rgb(5 6 16 / .45)}
     background:rgb(20 22 30 / .92);
     -webkit-backdrop-filter:none; backdrop-filter:none;
   }
+  html.ios[data-theme="light"] [data-lg], html.ios[data-theme="light"] .popover, html.ios[data-theme="light"] .agent-modal{
+    background:rgb(255 255 255 / .94);
+  }
 }
 @media (prefers-contrast: more){
   html.ios [data-lg]{background:rgb(10 12 18 / .85)}
+  html.ios[data-theme="light"] [data-lg]{background:rgb(255 255 255 / .85)}
 }
 @media (max-width:760px){
   html.ios .topbar{margin:10px 10px 0}

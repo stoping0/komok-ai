@@ -18,7 +18,28 @@ const ARROW_UP_RIGHT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="curren
 const PLUS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
 function avatarIcon(avatar) { return AVATAR_ICONS[avatar] || escapeHtml(avatar || "◒"); }
 const storageKey = "komok_state_v1";
+const THEME_KEY = "komok_theme";
 const defaultState = { agents: [], chats: [], activeChat: null, selectedAgent: null, theme: "light" };
+/* Тема: светлая (light) / тёмная (dim). Сохраняется в localStorage, поэтому
+   переживает перезагрузку и работает и в /ios, и в вебе. Раннее применение —
+   в inline-скрипте index.html, здесь — переключение и синхронизация. */
+function getSavedTheme() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const fromUrl = params.get("theme");
+    if (fromUrl === "light" || fromUrl === "dim") return fromUrl;
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dim") return saved;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dim" : "light";
+}
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme === "dim" ? (document.documentElement.classList.contains("ios") ? "#0b0e1a" : "#212121") : "#ffffff");
+}
 let state = { ...defaultState };
 let user = null;
 let authMode = "signin";
@@ -29,9 +50,9 @@ function userStorageKey() { return `${storageKey}:${user?.id || user?.email || "
 async function loadStateForUser() {
   try {
     const [agentsResult, chatsResult] = await Promise.all([api("/api/agents"), api("/api/chats")]);
-    state = { ...defaultState, agents: agentsResult.agents || [], chats: chatsResult.chats || [] };
+    state = { ...defaultState, theme: getSavedTheme(), agents: agentsResult.agents || [], chats: chatsResult.chats || [] };
   } catch (error) {
-    state = { ...defaultState, agents: [], chats: [] };
+    state = { ...defaultState, theme: getSavedTheme(), agents: [], chats: [] };
     console.warn("Could not load workspace state", error);
   }
 }
@@ -88,7 +109,7 @@ $$('[data-prompt]').forEach((button) => button.addEventListener("click", () => s
 $$('.side-link').forEach((button) => button.addEventListener("click", () => { renderView(button.dataset.view); closeSidebar(); }));
 $("#agent-settings-btn").addEventListener("click", () => { if (activeAgent) $("#agent-model-select").value = activeAgent.model; $("#agent-menu").classList.toggle("is-hidden"); }); $("#agent-model-select").addEventListener("change", (event) => { if (!activeAgent) return; activeAgent.model = event.target.value; state.agents = state.agents.map((agent) => agent.id === activeAgent.id ? activeAgent : agent); api("/api/agents", { method: "PATCH", body: JSON.stringify(activeAgent) }).catch(console.warn); saveState(); setComposerAgent(); renderAgents(); });
 function closePopovers() { $$(".popover").forEach((node) => node.classList.add("is-hidden")); }
-$("#profile-btn").addEventListener("click", () => { $("#profile-menu").classList.toggle("is-hidden"); }); $("#top-profile-btn").addEventListener("click", () => { $("#profile-popover").classList.toggle("is-hidden"); }); $("#theme-btn").addEventListener("click", toggleTheme); $("#popover-theme-btn").addEventListener("click", toggleTheme); function toggleTheme() { state.theme = state.theme === "light" ? "dim" : "light"; document.documentElement.dataset.theme = state.theme; saveState(); closePopovers(); }
+$("#profile-btn").addEventListener("click", () => { $("#profile-menu").classList.toggle("is-hidden"); }); $("#top-profile-btn").addEventListener("click", () => { $("#profile-popover").classList.toggle("is-hidden"); }); $("#theme-btn").addEventListener("click", toggleTheme); $("#popover-theme-btn").addEventListener("click", toggleTheme); function toggleTheme() { applyTheme(state.theme === "light" ? "dim" : "light"); saveState(); closePopovers(); }
 $("#sidebar-open").addEventListener("click", () => $("#sidebar").classList.add("open")); $("#sidebar-close").addEventListener("click", closeSidebar);
 /* Настройки (···): тема, платформа, выход. Платформа запоминается: iOS → /ios навсегда. */
 function markPlatformOptions() { const current = (window.komokPlatform && window.komokPlatform.get()) || "web"; $$(".platform-option").forEach((b) => b.classList.toggle("selected", b.dataset.platform === current)); }
@@ -99,5 +120,5 @@ $$(".platform-option").forEach((b) => b.addEventListener("click", () => { closeP
 $("#model-btn").addEventListener("click", () => { if (activeAgent) $("#agent-model-select").value = activeAgent.model; $("#agent-menu").classList.toggle("is-hidden"); });
 $("#sidebar-search-btn").addEventListener("click", () => { let input = $("#history-search"); if (!input) { input = document.createElement("input"); input.id = "history-search"; input.placeholder = "Поиск по чатам…"; input.style.cssText = "width:100%;margin:2px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);outline:0"; $("#chat-history").before(input); input.addEventListener("input", () => { const q = input.value.trim().toLowerCase(); $$("#chat-history .chat-history-item").forEach((item) => { item.style.display = item.textContent.toLowerCase().includes(q) ? "" : "none"; }); }); } input.focus(); });
 document.addEventListener("click", (event) => { if (!event.target.closest(".popover") && !event.target.closest(".profile-chip") && !event.target.closest(".top-avatar") && !event.target.closest("#agent-settings-btn") && !event.target.closest("#settings-btn") && !event.target.closest("#model-btn")) closePopovers(); });
-async function boot() { try { const result = await api("/api/me"); if (result.user) { user = result.user; await showApp(); document.documentElement.dataset.theme = state.theme; activeAgent = state.agents.find((agent) => agent.id === state.selectedAgent) || null; setComposerAgent(); } else showAuth(); } catch { showAuth(); } }
+async function boot() { applyTheme(getSavedTheme()); try { const result = await api("/api/me"); if (result.user) { user = result.user; await showApp(); activeAgent = state.agents.find((agent) => agent.id === state.selectedAgent) || null; setComposerAgent(); } else showAuth(); } catch { showAuth(); } }
 boot();

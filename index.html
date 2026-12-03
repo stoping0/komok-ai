@@ -24,6 +24,8 @@
   <link rel="stylesheet" href="ios.css" />
   <script>
     // Платформа: выбор в настройках запоминается. iOS всегда живёт на <base>ios.
+    // Тема: применяется до первой отрисовки, чтобы не было вспышки.
+    // Приоритет: ?theme=light|dim в адресе, затем сохранённая, затем системная.
     (function () {
       try {
         var base = window.__KOMOK_BASE__ || "/";
@@ -31,6 +33,16 @@
         var onIos = location.pathname === base + "ios" || location.pathname === base + "ios/";
         if (onIos) document.documentElement.classList.add("ios");
         else if (platform === "ios") location.replace(base + "ios");
+        var params = new URLSearchParams(location.search);
+        var theme = params.get("theme");
+        if (theme !== "light" && theme !== "dim") theme = localStorage.getItem("komok_theme");
+        if (theme !== "light" && theme !== "dim") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dim" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        try { localStorage.setItem("komok_theme", theme); } catch (e) {}
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dim" ? (onIos ? "#0b0e1a" : "#212121") : "#ffffff");
       } catch (e) {}
     })();
   </script>
