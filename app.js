@@ -41,7 +41,7 @@ function modelLabel(id) { return ({ "gpt-6-sol": "Komok 1", "gpt-6-luna": "Komok
 function avatarStyle(index) { return ["#2858d8", "#7458d8", "#0a8f82", "#d4644c", "#c28a1a"][index % 5]; }
 function setAuthError(message = "") { $("#auth-error").textContent = message; }
 /* API: на своём домене — относительные пути, на GitHub Pages — напрямую к Netlify API. */
-const API_BASE = location.hostname.endsWith("github.io") ? "https://komok-ai.netlify.app" : "";
+const API_BASE = (location.hostname.endsWith("github.io") || location.hostname.endsWith("run.place")) ? "https://komok-ai.ydanyaroblox638.workers.dev" : "";
 async function api(url, options = {}) { const response = await fetch(API_BASE + url, { credentials: "include", headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Что-то пошло не так."); return data; }
 
 function renderAuthMode() { const signup = authMode === "signup"; $("#auth-title").textContent = signup ? "Создайте аккаунт" : "Войдите в komok.ai"; $("#auth-subtitle").textContent = signup ? "Один email — и ваше рабочее пространство готово." : "Чаты, код и агенты — собраны в одном спокойном месте."; $("#auth-submit").textContent = signup ? "Создать аккаунт" : "Войти"; $("#auth-toggle").textContent = signup ? "У меня уже есть аккаунт" : "Создать новый аккаунт"; $("#auth-password").autocomplete = signup ? "new-password" : "current-password"; }

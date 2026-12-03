@@ -3,7 +3,7 @@
 // пользователи, чаты и LLM. Кука сессии переписывается в SameSite=None
 // и без Domain, чтобы браузер принял её на домене воркера и отправлял с Pages.
 const MANAGED_BACKEND_ORIGIN = "https://komok-ifw4vnj5.manus.space";
-const ALLOWED_ORIGINS = ["https://stoping0.github.io", "https://komok-ai.netlify.app"];
+const ALLOWED_ORIGINS = ["https://stoping0.github.io", "https://komok-ai.netlify.app", "https://komok-ai.run.place"];
 
 function corsHeaders(request) {
   const origin = request.headers.get("Origin") || "";
