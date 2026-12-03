@@ -19,6 +19,14 @@ const PLUS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function avatarIcon(avatar) { return AVATAR_ICONS[avatar] || escapeHtml(avatar || "◒"); }
 const storageKey = "komok_state_v1";
 const THEME_KEY = "komok_theme";
+const TOKEN_KEY = "komok_token";
+/* Сессия без кук: сайт на run.place, API на workers.dev — это разные сайты,
+   и Safari/iOS по умолчанию блокирует сторонние куки, поэтому после входа
+   кука не сохраняется и каждый запрос к API возвращает 401 «Сначала войдите
+   по email». Вместо куки клиент хранит токен сессии в localStorage и шлёт
+   его как Authorization: Bearer — Worker превращает его обратно в куку. */
+function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function setToken(token) { try { if (token) localStorage.setItem(TOKEN_KEY, token); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 const defaultState = { agents: [], chats: [], activeChat: null, selectedAgent: null, theme: "light", defaultModel: "gpt-6-sol" };
 /* Тема: светлая (light) / тёмная (dim). Сохраняется в localStorage, поэтому
    переживает перезагрузку и работает и в /ios, и в вебе. Раннее применение —
@@ -76,7 +84,7 @@ function authErrorMessage(error) {
 }
 /* API: на своём домене — относительные пути, на GitHub Pages — напрямую к Netlify API. */
 const API_BASE = (location.hostname.endsWith("github.io") || location.hostname.endsWith("run.place")) ? "https://komok-ai.ydanyaroblox638.workers.dev" : "";
-async function api(url, options = {}) { const response = await fetch(API_BASE + url, { credentials: "include", headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Что-то пошло не так."); return data; }
+async function api(url, options = {}) { const headers = { "Content-Type": "application/json", ...(options.headers || {}) }; const token = getToken(); if (token) headers["Authorization"] = `Bearer ${token}`; const response = await fetch(API_BASE + url, { credentials: "include", ...options, headers }); const data = await response.json().catch(() => ({})); if (!response.ok) { const error = new Error(data.error || "Что-то пошло не так."); error.status = response.status; throw error; } return data; }
 
 function renderAuthMode() { const signup = authMode === "signup"; $("#auth-title").textContent = signup ? "Создайте аккаунт" : "Войдите в komok.ai"; $("#auth-subtitle").textContent = signup ? "Один email — и ваше рабочее пространство готово." : "Чаты, код и агенты — собраны в одном спокойном месте."; $("#auth-submit").textContent = signup ? "Создать аккаунт" : "Войти"; $("#auth-toggle").textContent = signup ? "У меня уже есть аккаунт" : "Создать новый аккаунт"; $("#auth-password").autocomplete = signup ? "new-password" : "current-password"; }
 function showAuth() { $("#auth-screen").classList.remove("is-hidden"); $("#app-shell").classList.add("is-hidden"); $("#pages-note")?.classList.toggle("is-hidden", !(location.hostname.endsWith("github.io") || location.hostname.endsWith("run.place"))); renderAuthMode(); }
@@ -138,6 +146,14 @@ async function sendMessage(text) {
   } catch (error) {
     hideAgentStatus();
     $("#typing")?.remove();
+    if (error.status === 401) {
+      setToken("");
+      saveState();
+      renderChats();
+      showAuth();
+      setAuthError("Сессия закончилась. Войдите ещё раз — введите email и пароль.");
+      return;
+    }
     chat.messages.push({ role: "assistant", content: `Не удалось получить ответ от ${modelLabel(currentModel())}.\n\n${error.message}` });
   }
   saveState();
@@ -145,10 +161,10 @@ async function sendMessage(text) {
 }
 
 
-$("#auth-form").addEventListener("submit", async (event) => { event.preventDefault(); setAuthError(""); const submit = $("#auth-submit"); submit.textContent = "Подождите…"; try { const result = await api("/api/auth/email", { method: "POST", body: JSON.stringify({ email: $("#auth-email").value, password: $("#auth-password").value, mode: authMode }) }); user = result.user; showApp(); } catch (error) { setAuthError(authErrorMessage(error)); } finally { submit.textContent = authMode === "signup" ? "Создать аккаунт" : "Войти"; } });
+$("#auth-form").addEventListener("submit", async (event) => { event.preventDefault(); setAuthError(""); const submit = $("#auth-submit"); submit.textContent = "Подождите…"; try { const result = await api("/api/auth/email", { method: "POST", body: JSON.stringify({ email: $("#auth-email").value, password: $("#auth-password").value, mode: authMode }) }); user = result.user; if (result.token) setToken(result.token); showApp(); } catch (error) { setAuthError(authErrorMessage(error)); } finally { submit.textContent = authMode === "signup" ? "Создать аккаунт" : "Войти"; } });
 $("#auth-toggle").addEventListener("click", () => { authMode = authMode === "signin" ? "signup" : "signin"; setAuthError(""); renderAuthMode(); });
 $("#logout-btn").addEventListener("click", logout); $("#popover-logout-btn").addEventListener("click", logout);
-async function logout() { await api("/api/logout", { method: "POST" }).catch(() => {}); user = null; closePopovers(); showAuth(); }
+async function logout() { await api("/api/logout", { method: "POST" }).catch(() => {}); setToken(""); user = null; closePopovers(); showAuth(); }
 $("#new-chat-btn").addEventListener("click", () => { activeAgent = state.agents.find((a) => a.id === state.selectedAgent) || null; newChat(activeAgent); renderView("chats"); closeSidebar(); });
 $("#create-agent-side").addEventListener("click", openAgentModal); $("#create-agent-main").addEventListener("click", openAgentModal); $("#agent-modal-close").addEventListener("click", closeAgentModal); $("#agent-modal").addEventListener("click", (event) => { if (event.target.id === "agent-modal") closeAgentModal(); });
 $("#avatar-picker").addEventListener("click", (event) => { const button = event.target.closest(".avatar-choice"); if (!button) return; selectedAvatar = button.dataset.avatar; $$(".avatar-choice").forEach((item) => item.classList.toggle("selected", item === button)); });
@@ -511,5 +527,5 @@ $("#messages")?.addEventListener("click", (event) => {
 });
 loadOsFiles();
 
-async function boot() { applyTheme(getSavedTheme()); loadDefaultModel(); try { const result = await api("/api/me"); if (result.user) { user = result.user; await showApp(); activeAgent = state.agents.find((agent) => agent.id === state.selectedAgent) || null; setComposerAgent(); } else showAuth(); } catch (error) { showAuth(); if (/Failed to fetch|NetworkError|Network request failed/i.test(error?.message || "")) setAuthError("Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз."); } }
+async function boot() { applyTheme(getSavedTheme()); loadDefaultModel(); try { const result = await api("/api/me"); if (result.user) { user = result.user; await showApp(); activeAgent = state.agents.find((agent) => agent.id === state.selectedAgent) || null; setComposerAgent(); } else { if (getToken()) setToken(""); showAuth(); } } catch (error) { showAuth(); if (/Failed to fetch|NetworkError|Network request failed/i.test(error?.message || "")) setAuthError("Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз."); } }
 boot();

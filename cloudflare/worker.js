@@ -6,6 +6,11 @@
 // (Chrome, Safari) молча выбрасывают куку, и вход «не держится»:
 // логин проходит, а следующий /api/me уже возвращает user: null.
 // Domain убираем, Path оставляем, все Set-Cookie сохраняем, а не только первую.
+// ВАЖНО: кука всё равно не работает в Safari/iOS: сайт на run.place, а API на
+// workers.dev — это разные сайты, и Safari по умолчанию блокирует сторонние куки.
+// Поэтому сессия дублируется токеном: Worker отдаёт его в ответе на вход
+// (поле token), а клиент хранит его в localStorage и шлёт в каждом запросе
+// как Authorization: Bearer — Worker превращает его обратно в куку для бэкенда.
 const MANAGED_BACKEND_ORIGIN = "https://komok-ifw4vnj5.manus.space";
 const ALLOWED_ORIGINS = ["https://stoping0.github.io", "https://komok-ai.netlify.app", "https://komok-ai.run.place"];
 
@@ -46,6 +51,11 @@ export default {
     if (cookie) headers.set("Cookie", cookie);
     const authorization = request.headers.get("Authorization");
     if (authorization) headers.set("Authorization", authorization);
+    // Токен из localStorage клиента: бэкенд понимает только куку.
+    if (!cookie && authorization && authorization.startsWith("Bearer ")) {
+      const token = authorization.slice("Bearer ".length).trim();
+      if (token) headers.set("Cookie", `komok_session=${encodeURIComponent(token)}`);
+    }
     const contentType = request.headers.get("Content-Type");
     if (contentType) headers.set("Content-Type", contentType);
     const init = { method: request.method, headers, redirect: "manual" };
@@ -57,8 +67,19 @@ export default {
     const upstreamCookies = typeof upstream.headers.getSetCookie === "function"
       ? upstream.headers.getSetCookie()
       : (upstream.headers.get("Set-Cookie") ? [upstream.headers.get("Set-Cookie")] : []);
+    let sessionToken = null;
     for (const upstreamCookie of upstreamCookies) {
       responseHeaders.append("Set-Cookie", fixSessionCookie(upstreamCookie));
+      const m = upstreamCookie.match(/(?:^|;\s*)komok_session=([^;]+)/);
+      if (m) { try { sessionToken = decodeURIComponent(m[1]); } catch (e) { sessionToken = m[1]; } }
+    }
+    // Вход: отдать токен в теле ответа, чтобы клиент сохранил его в localStorage
+    // и больше не зависел от сторонней куки (Safari/iOS её блокирует).
+    if (sessionToken && url.pathname === "/api/auth/email" && (upstream.headers.get("Content-Type") || "").includes("application/json")) {
+      const data = await upstream.json().catch(() => null);
+      if (data && typeof data === "object") {
+        return new Response(JSON.stringify({ ...data, token: sessionToken }), { status: upstream.status, headers: responseHeaders });
+      }
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   },
