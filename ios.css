@@ -239,3 +239,26 @@ html.ios[data-theme="light"] .brand-mark span{background:#fff}
 @media (max-width:760px){
   html.ios .topbar{margin:10px 10px 0}
 }
+
+/* --- Мини веб-ОС в /ios: окна тоже стеклянные --- */
+html.ios .mini-os{background:rgb(5 6 16 / .5)}
+html.ios .os-window{
+  background:var(--lg-glass-strong);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);
+  backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .45), inset 0 0 0 1px var(--lg-rim), var(--lg-shadow-strong);
+  color:var(--lg-ink);
+}
+html.ios .os-window-header{background:var(--lg-soft)}
+html.ios .os-window-title{color:var(--lg-ink)}
+html.ios .os-win-btn{background:var(--lg-hover);color:var(--lg-ink)}
+html.ios .os-file-row:hover{background:var(--lg-hover)}
+html.ios .os-file-row small, html.ios .os-photo span, html.ios .os-activity span{color:var(--lg-muted)}
+html.ios .os-slide{background:var(--lg-soft)}
+html.ios .os-slide-actions button{background:var(--lg-soft-strong);color:var(--lg-ink)}
+html.ios .agent-status{background:var(--lg-glass-strong);color:var(--lg-ink)}
+html.ios .file-card{background:var(--lg-soft);border-color:var(--lg-border)}
+html.ios .file-meta small{color:var(--lg-muted)}
+html.ios .file-download{background:var(--lg-soft-strong);color:var(--lg-ink)}
+html.ios .attachment-chip{background:var(--lg-soft);border-color:var(--lg-border)}
+html.ios .msg-file-chip{background:var(--lg-soft);border-color:var(--lg-border)}

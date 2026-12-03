@@ -273,3 +273,104 @@ svg.agent-face{display:block}
 .agent-header-sub{font-size:12.5px;color:var(--muted)}
 [data-theme="dim"] .agent-header-avatar{background:#fff;color:#000}
 [data-theme="dim"] .agent-header-avatar:has(.agent-face){background:transparent}
+
+/* ============================================================
+   Komok 2 / GPT-стиль: статусы, печатание, файлы, мини веб-ОС.
+   Цвета — через переменные темы, поэтому светлая и тёмная
+   темы работают без отдельных правил.
+   ============================================================ */
+
+/* --- Полировка в стиле ChatGPT --- */
+.messages{scrollbar-width:thin}
+.message{gap:12px}
+.bubble{font-size:16px}
+.composer{transition:box-shadow .2s var(--ease), border-color .2s}
+.composer:focus-within{border-color:#9a9a9a;box-shadow:0 0 0 3px rgba(0,0,0,.07),var(--shadow)}
+.composer textarea{font-size:16px}
+.suggestion{transition:transform .2s var(--ease), background .2s}
+.suggestion:hover{transform:translateY(-2px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #6ea8ff;outline-offset:2px}
+.topbar{position:relative;z-index:5}
+.model-btn strong{letter-spacing:-.02em}
+
+/* --- Статус агента: «Работаю на компьютере…» + Предпросмотр --- */
+.agent-status{width:min(calc(100% - 32px),768px);margin:0 16px 8px;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:13px;flex:none;animation:messageIn .25s var(--ease)}
+.status-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#22c55e;animation:pulse 1.1s infinite}
+.status-preview{margin-left:auto;flex:none;padding:6px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:650}
+.status-preview:hover{opacity:.85}
+
+/* --- Печатание ответа: мигающий курсор --- */
+.stream-cursor{display:inline-block;width:9px;height:1.15em;margin-left:2px;vertical-align:text-bottom;background:var(--ink);animation:streamBlink .8s steps(1) infinite}
+@keyframes streamBlink{50%{opacity:0}}
+
+/* --- Вложения в композере и в сообщении --- */
+.attachments{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px 8px}
+.attachments:empty{display:none}
+.attachment-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 8px 4px 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:12px}
+.attachment-chip img{width:32px;height:32px;object-fit:cover;border-radius:8px}
+.att-icon{font-size:16px;padding:0 4px}
+.att-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
+.att-remove{flex:none;width:20px;height:20px;border-radius:50%;background:var(--hover);color:var(--muted);font-size:14px;line-height:1}
+.msg-attachments{display:grid;gap:8px;margin-bottom:10px}
+.msg-photo{max-width:280px;max-height:220px;border-radius:14px;object-fit:cover}
+.msg-file-chip{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:12px}
+
+/* --- Карточки файлов из ответа агента --- */
+.file-cards{display:grid;gap:8px;margin-top:12px}
+.file-card{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.file-icon{font-size:20px}
+.file-meta{display:grid;min-width:0;flex:1;text-align:left}
+.file-meta strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-meta small{color:var(--muted);font-size:11px}
+.file-open,.file-download{flex:none;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:650}
+.file-open{background:var(--accent);color:var(--accent-ink)}
+.file-download{background:var(--surface-2);color:var(--ink)}
+.file-open:hover,.file-download:hover{opacity:.85}
+
+/* --- Мини веб-ОС: виртуальный компьютер Komok --- */
+.mini-os{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45)}
+.os-desktop{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(160deg,#1b2a6b,#5b2a86 48%,#0e7490);overflow:hidden}
+.os-topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#fff}
+.os-logo{font-weight:760;letter-spacing:-.02em}
+.os-clock{margin-left:auto;color:rgba(255,255,255,.85);font-size:13px}
+.os-topbar .icon-btn{color:#fff}
+.os-topbar .icon-btn:hover{background:rgba(255,255,255,.18);color:#fff}
+.os-hint{padding:0 16px 10px;color:rgba(255,255,255,.75);font-size:12px}
+.os-windows{position:relative;flex:1;min-height:0}
+.os-window{position:absolute;width:min(560px,92%);max-height:calc(100% - 24px);display:flex;flex-direction:column;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+.os-window.is-minimized{display:none}
+.os-window-header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface-2);cursor:grab;user-select:none;touch-action:none}
+.os-window-header:active{cursor:grabbing}
+.os-window-title{font-size:13px;font-weight:650}
+.os-window-actions{margin-left:auto;display:flex;gap:6px}
+.os-win-btn{width:26px;height:26px;border-radius:50%;background:var(--hover);color:var(--ink);font-size:15px;line-height:1}
+.os-window-body{padding:14px;overflow:auto;font-size:13px;line-height:1.5}
+.os-empty{color:var(--muted);margin:6px 0}
+.os-file-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.os-file-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;text-align:left}
+.os-file-row:hover{background:var(--surface-2)}
+.os-file-row span:last-child{display:grid;min-width:0}
+.os-file-row strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.os-file-row small{color:var(--muted);font-size:11px}
+.os-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.os-photo{display:grid;gap:6px;padding:0;text-align:left}
+.os-photo img{width:100%;height:110px;object-fit:cover;border-radius:10px}
+.os-photo span{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.os-activity{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.os-activity li{display:grid;gap:2px}
+.os-activity span{color:var(--muted-2);font-size:11px}
+.os-slide-nav{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px;color:var(--muted);font-size:12px}
+.os-slide{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.os-slide h1,.os-slide h2{font-size:20px;margin:0 0 10px}
+.os-slide-actions{display:flex;gap:8px;margin-top:12px}
+.os-slide-actions button{padding:8px 14px;border-radius:999px;background:var(--surface-2);color:var(--ink);font-size:12px;font-weight:650}
+.os-file-preview pre{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border-radius:10px;padding:12px;font-size:12px;max-height:300px;overflow:auto}
+.os-file-preview button{margin-top:10px;padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:650}
+.os-dock{position:relative;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px 12px 16px}
+.os-dock-btn{padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:600;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.os-dock-btn:hover{background:rgba(255,255,255,.34)}
+@media(max-width:760px){
+  .os-window{width:calc(100% - 16px)}
+  .file-card{flex-wrap:wrap}
+  .msg-photo{max-width:100%}
+}

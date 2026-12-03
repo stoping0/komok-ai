@@ -12,6 +12,7 @@ const MODELS = {
   "gpt-6-sol": { label: "Komok 1", hint: "coding core" },
   "gpt-6-luna": { label: "Komok 1 Balanced", hint: "everyday work" },
   "gpt-5-mini": { label: "Komok 1 Fast", hint: "quick answers" },
+  "komok-2": { label: "Komok 2", hint: "files, presentations & computer", underlying: "gpt-6-sol" },
 };
 
 let pool;
@@ -53,7 +54,7 @@ async function callKomok(messages, model, agentInstructions) {
   const base = String(process.env.BUILT_IN_FORGE_API_URL || "").replace(/\/+$/, ""); const key = String(process.env.BUILT_IN_FORGE_API_KEY || "");
   if (!base || !key) throw new Error("Серверный LLM runtime ещё не подключён к Preview.");
   const endpoint = base.endsWith("/v1") ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
-  const response = await fetch(endpoint, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: MODELS[model] ? model : "gpt-6-sol", messages: [{ role: "system", content: "Ты — Komok 1, спокойный и сильный ассистент komok.ai. Отвечай на языке пользователя, конкретно и без воды. Для кода давай рабочий пример и короткое объяснение. Если уместна таблица — используй Markdown-таблицу. Пользовательский агент может задавать дополнительные безопасные инструкции." }, ...(agentInstructions ? [{ role: "system", content: `Инструкции пользовательского агента:\n${agentInstructions}` }] : []), ...messages.slice(-24)], max_tokens: 1400 }) });
+  const response = await fetch(endpoint, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: (MODELS[model] && MODELS[model].underlying) || (MODELS[model] ? model : "gpt-6-sol"), messages: [{ role: "system", content: (model === "komok-2" ? "Ты — Komok 2, умный агент komok.ai: работаешь на виртуальном компьютере, создаёшь файлы и презентации. Когда пользователь просит файл, документ или презентацию — отдай его содержимое в блоке ```file:имя.расширение с кодом внутри, а презентацию — в блоке ```presentation:название, слайды разделяй строкой --- (каждый слайд: заголовок и 3–5 коротких пунктов). Отвечай на языке пользователя, конкретно и без воды." : "Ты — Komok 1, спокойный и сильный ассистент komok.ai. Отвечай на языке пользователя, конкретно и без воды. Для кода давай рабочий пример и короткое объяснение. Если уместна таблица — используй Markdown-таблицу. Пользовательский агент может задавать дополнительные безопасные инструкции.") }, ...(agentInstructions ? [{ role: "system", content: `Инструкции пользовательского агента:\n${agentInstructions}` }] : []), ...messages.slice(-24)], max_tokens: model === "komok-2" ? 3000 : 1400 }) });
   const data = await response.json().catch(() => ({})); if (!response.ok || data.error) throw new Error((data.error && data.error.message) || data.error || `LLM runtime returned ${response.status}`); const choices = data.choices || []; const message = choices[0] && choices[0].message; const content = message && message.content; if (!content) throw new Error("Komok 1 не вернула текстовый ответ."); return content;
 }
 function serveStatic(req, res, pathname) { const requested = pathname === "/" || pathname === "/ios" || pathname === "/ios/" ? "/index.html" : pathname; const filePath = path.normalize(path.join(ROOT, requested)); if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) return json(res, 404, { error: "Not found" }); const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8" }; res.writeHead(200, { "Content-Type": types[path.extname(filePath)] || "application/octet-stream", "Cache-Control": "no-cache" }); fs.createReadStream(filePath).pipe(res); }
@@ -73,7 +74,7 @@ async function proxyToManagedBackend(req, res, url) {
   const responseHeaders = { "Cache-Control": "no-store", ...(res._cors || {}) };
   const upstreamType = upstream.headers.get("content-type"); if (upstreamType) responseHeaders["Content-Type"] = upstreamType;
   const upstreamCookie = upstream.headers.get("set-cookie");
-  if (upstreamCookie) responseHeaders["Set-Cookie"] = (/SameSite=/i.test(upstreamCookie) ? upstreamCookie.replace(/SameSite=[^;]+/i, "SameSite=None") : `${upstreamCookie}; SameSite=None`).replace(/;\s*Domain=[^;]+/gi, "");
+  if (upstreamCookie) { let fixed = (/SameSite=/i.test(upstreamCookie) ? upstreamCookie.replace(/SameSite=[^;]+/i, "SameSite=None") : `${upstreamCookie}; SameSite=None`); if (!/;\s*Secure(\s|;|$)/i.test(fixed)) fixed += "; Secure"; responseHeaders["Set-Cookie"] = fixed.replace(/;\s*Domain=[^;]+/gi, ""); } // SameSite=None без Secure браузер выбрасывает — вход «не держится».
   const body = Buffer.from(await upstream.arrayBuffer());
   res.writeHead(upstream.status, responseHeaders); res.end(body);
 }

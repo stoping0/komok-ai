@@ -1,9 +1,21 @@
 // Cloudflare Worker: прокси для komok-ai (альтернатива Render, бесплатный тариф без карты).
 // Статика живёт на GitHub Pages, весь /api/* уходит в Manus-бэкенд, где
-// пользователи, чаты и LLM. Кука сессии переписывается в SameSite=None
-// и без Domain, чтобы браузер принял её на домене воркера и отправлял с Pages.
+// пользователи, чаты и LLM. Кука сессии переписывается так, чтобы браузер
+// точно её принял на домене воркера и отправлял с Pages:
+// SameSite=None ОБЯЗАТЕЛЬНО идёт вместе с Secure — без Secure браузеры
+// (Chrome, Safari) молча выбрасывают куку, и вход «не держится»:
+// логин проходит, а следующий /api/me уже возвращает user: null.
+// Domain убираем, Path оставляем, все Set-Cookie сохраняем, а не только первую.
 const MANAGED_BACKEND_ORIGIN = "https://komok-ifw4vnj5.manus.space";
 const ALLOWED_ORIGINS = ["https://stoping0.github.io", "https://komok-ai.netlify.app", "https://komok-ai.run.place"];
+
+function fixSessionCookie(cookie) {
+  let fixed = cookie;
+  if (/SameSite=/i.test(fixed)) fixed = fixed.replace(/SameSite=[^;]+/i, "SameSite=None");
+  else fixed += "; SameSite=None";
+  if (!/;\s*Secure(\s|;|$)/i.test(fixed)) fixed += "; Secure";
+  return fixed.replace(/;\s*Domain=[^;]+/gi, "");
+}
 
 function corsHeaders(request) {
   const origin = request.headers.get("Origin") || "";
@@ -32,6 +44,8 @@ export default {
     const headers = new Headers();
     const cookie = request.headers.get("Cookie");
     if (cookie) headers.set("Cookie", cookie);
+    const authorization = request.headers.get("Authorization");
+    if (authorization) headers.set("Authorization", authorization);
     const contentType = request.headers.get("Content-Type");
     if (contentType) headers.set("Content-Type", contentType);
     const init = { method: request.method, headers, redirect: "manual" };
@@ -40,10 +54,11 @@ export default {
     const responseHeaders = new Headers({ "Cache-Control": "no-store", ...cors });
     const upstreamType = upstream.headers.get("Content-Type");
     if (upstreamType) responseHeaders.set("Content-Type", upstreamType);
-    const upstreamCookie = upstream.headers.get("Set-Cookie");
-    if (upstreamCookie) {
-      const fixed = (/SameSite=/i.test(upstreamCookie) ? upstreamCookie.replace(/SameSite=[^;]+/i, "SameSite=None") : `${upstreamCookie}; SameSite=None`).replace(/;\s*Domain=[^;]+/gi, "");
-      responseHeaders.set("Set-Cookie", fixed);
+    const upstreamCookies = typeof upstream.headers.getSetCookie === "function"
+      ? upstream.headers.getSetCookie()
+      : (upstream.headers.get("Set-Cookie") ? [upstream.headers.get("Set-Cookie")] : []);
+    for (const upstreamCookie of upstreamCookies) {
+      responseHeaders.append("Set-Cookie", fixSessionCookie(upstreamCookie));
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   },
