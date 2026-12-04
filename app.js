@@ -73,7 +73,12 @@ function isKomok2() { return currentModel() === "komok-2"; }
    Бэкенд (Manus) не знает модели komok-2 и отвечает как gpt-6-sol, поэтому поведение
    Komok 2 задаётся здесь: формат файлов и презентаций, которые клиент превращает
    в скачиваемые файлы и окна мини-ОС. */
-const KOMOK2_INSTRUCTIONS = "Ты — Komok 2, умный агент komok.ai: работаешь на виртуальном компьютере, создаёшь файлы и презентации. Когда пользователь просит файл, документ или презентацию — отдай его содержимое в блоке ```file:имя.расширение и кодом внутри, а презентацию — в блоке ```presentation:название, слайды разделяй строкой --- (каждый слайд: заголовок и 3–5 коротких пунктов). Вне блоков пиши коротко, что сделано.";
+const KOMOK2_INSTRUCTIONS = "Ты — Komok 2, умный агент komok.ai: работаешь на виртуальном компьютере, создаёшь файлы и презентации. Никогда не говори, что не можешь создать файл: файлы ты создаёшь текстом в блоках file:. Когда пользователь просит файл, документ или презентацию — отдай его содержимое в блоке ```file:имя.расширение и кодом внутри, а презентацию — в блоке ```presentation:название, слайды разделяй строкой --- (каждый слайд: заголовок и 3–5 коротких пунктов). Вне блоков пиши коротко, что сделано.";
+/* Файлы — для ВСЕХ моделей, не только Komok 2: модель не имеет кнопки
+   вложений, но умеет отдавать файл текстом в блоке file:, а приложение
+   превращает такой блок в карточку файла с кнопками Открыть/Скачать.
+   Без этой инструкции Komok 1 честно отвечает, что файлов делать не умеет. */
+const FILE_INSTRUCTIONS = "Важно про файлы: у тебя нет кнопки вложений, но ты умеешь создавать файлы текстом. Когда пользователь просит файл, документ, страницу или презентацию — никогда не говори, что не можешь, а отдай содержимое в блоке ```file:имя.расширение с кодом внутри; презентацию — в блоке ```presentation:название, слайды разделяй строкой --- (каждый слайд: заголовок и 3–5 коротких пунктов). Вне блоков напиши коротко, что сделано.";
 function avatarStyle(index) { return ["#2858d8", "#7458d8", "#0a8f82", "#d4644c", "#c28a1a"][index % 5]; }
 function setAuthError(message = "") { $("#auth-error").textContent = message; }
 function authErrorMessage(error) {
@@ -134,7 +139,7 @@ async function sendMessage(text) {
   try {
     const apiMessages = chat.messages.map((msg) => ({ role: msg.role, content: msg.content }));
     if (context) apiMessages[apiMessages.length - 1].content += context;
-    const instructions = [activeAgent?.instructions || "", isKomok2() ? KOMOK2_INSTRUCTIONS : ""].filter(Boolean).join("\n");
+    const instructions = [activeAgent?.instructions || "", FILE_INSTRUCTIONS, isKomok2() ? KOMOK2_INSTRUCTIONS : ""].filter(Boolean).join("\n");
     const result = await api("/api/chat", { method: "POST", body: JSON.stringify({ chatId: chat.id, title: chat.title, agentId: chat.agentId, model: currentModel(), agentInstructions: instructions, messages: apiMessages }) });
     const reply = result.message;
     chat.messages.push(reply);
