@@ -48,13 +48,16 @@ export default {
     }
     const headers = new Headers();
     const cookie = request.headers.get("Cookie");
-    if (cookie) headers.set("Cookie", cookie);
     const authorization = request.headers.get("Authorization");
     if (authorization) headers.set("Authorization", authorization);
     // Токен из localStorage клиента: бэкенд понимает только куку.
-    if (!cookie && authorization && authorization.startsWith("Bearer ")) {
+    // Токен важнее куки: в браузере могла остаться протухшая кука сессии,
+    // и если слать её первой, бэкенд вернёт user: null, хотя токен свежий.
+    if (authorization && authorization.startsWith("Bearer ")) {
       const token = authorization.slice("Bearer ".length).trim();
       if (token) headers.set("Cookie", `komok_session=${encodeURIComponent(token)}`);
+    } else if (cookie) {
+      headers.set("Cookie", cookie);
     }
     const contentType = request.headers.get("Content-Type");
     if (contentType) headers.set("Content-Type", contentType);

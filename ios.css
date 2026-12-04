@@ -208,7 +208,7 @@ html.ios .agent-modal input, html.ios .agent-modal textarea, html.ios .agent-mod
 }
 html.ios .agent-modal label{color:var(--lg-ink)}
 html.ios .agent-modal{color:var(--lg-ink)}
-html.ios .auth-screen{background:transparent}
+html.ios .auth-screen{position:relative;z-index:1;background:transparent}
 html.ios .auth-card{color:var(--lg-ink)}
 html.ios .auth-copy p:last-child{color:var(--lg-muted)}
 html.ios .auth-form label{color:var(--lg-ink)}
