@@ -374,3 +374,64 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .file-card{flex-wrap:wrap}
   .msg-photo{max-width:100%}
 }
+
+/* ============================================================
+   ChatGPT-стиль, второй проход: точная палитра, воздух,
+   композер-пилюля, типографика ответов, тонкие скроллбары.
+   ============================================================ */
+html:not([data-theme="dim"]){
+  --ink:#0d0d0d; --sidebar-bg:#f9f9f9; --muted:#5d5d5d;
+  --line:#e5e5e5; --line-soft:#efefef; --user-bubble:#f4f4f4; --hover:#ececec;
+}
+
+/* Сайдбар: тонкий разделитель */
+.sidebar{border-right:1px solid var(--line-soft)}
+
+/* Топбар: без разделителя, модель — крупной кнопкой */
+.topbar{border-bottom:0}
+.model-btn{padding:8px 12px;border-radius:12px;font-size:17px}
+.model-btn strong{font-weight:600}
+
+/* Пустое состояние: заголовок по центру экрана, как у ChatGPT */
+.empty-state{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.empty-state h1{margin-bottom:28px;font-size:32px;font-weight:500;letter-spacing:-.02em}
+.prompt-grid{gap:12px}
+.suggestion{min-height:104px;padding:16px;border-radius:20px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s}
+.suggestion:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.suggestion>span{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--surface-2);margin-bottom:10px}
+
+/* Сообщения: воздух, пузыри пользователя, типографика ответов */
+.message{margin-bottom:32px}
+.message.user .bubble{max-width:70%;padding:11px 18px;border-radius:28px}
+.bubble{line-height:1.7}
+.bubble h1{font-size:22px;letter-spacing:-.02em;margin:16px 0 10px}
+.bubble h2{font-size:19px;letter-spacing:-.02em;margin:16px 0 8px}
+.bubble h3{font-size:16px;margin:14px 0 8px}
+.bubble pre{border-radius:14px;padding:16px;font-size:13.5px}
+.bubble code:not(pre code){font-size:13.5px}
+.bubble blockquote{margin:12px 0;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--muted)}
+.bubble hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+
+/* Композер: пилюля с мягкой тенью */
+.composer{padding:12px 16px 10px;border-radius:28px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.composer:focus-within{border-color:#d4d4d4;box-shadow:0 0 0 3px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.08)}
+#attach-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:50%}
+.send-btn:disabled{opacity:.35;cursor:default}
+
+/* Шапка агента: компактнее */
+.agent-header{padding:12px 16px 10px;gap:2px}
+.agent-header-avatar{width:48px;height:48px}
+.agent-header-avatar svg{width:28px;height:28px}
+.agent-header-avatar svg.agent-face{width:48px;height:48px}
+.agent-header-name{font-size:16px}
+
+/* Тонкие скроллбары */
+.messages::-webkit-scrollbar,.sidebar::-webkit-scrollbar{width:6px}
+.messages::-webkit-scrollbar-thumb,.sidebar::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:3px}
+[data-theme="dim"] .messages::-webkit-scrollbar-thumb,[data-theme="dim"] .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18)}
+
+@media(max-width:760px){
+  .empty-state h1{font-size:26px}
+  .message.user .bubble{max-width:88%}
+  .prompt-grid{grid-template-columns:1fr}
+}

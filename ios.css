@@ -262,3 +262,22 @@ html.ios .file-meta small{color:var(--lg-muted)}
 html.ios .file-download{background:var(--lg-soft-strong);color:var(--lg-ink)}
 html.ios .attachment-chip{background:var(--lg-soft);border-color:var(--lg-border)}
 html.ios .msg-file-chip{background:var(--lg-soft);border-color:var(--lg-border)}
+
+/* --- ChatGPT-стиль поверх Liquid Glass --- */
+html.ios .empty-state{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px}
+html.ios .empty-state h1{font-size:32px;font-weight:500;letter-spacing:-.02em}
+html.ios .suggestion{border-radius:20px;min-height:104px}
+html.ios .suggestion>span{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--lg-soft);margin-bottom:10px}
+html.ios .message{margin-bottom:32px}
+html.ios .message.user .bubble{max-width:70%;padding:11px 18px;border-radius:28px}
+html.ios .bubble{line-height:1.7}
+html.ios .composer{border-radius:28px;padding:12px 16px 10px}
+html.ios .topbar{border-bottom:0}
+html.ios .agent-header{padding:12px 16px 10px}
+html.ios .agent-header-avatar{width:48px;height:48px}
+html.ios .agent-header-avatar svg{width:28px;height:28px}
+html.ios .agent-header-avatar svg.agent-face{width:48px;height:48px}
+@media(max-width:760px){
+  html.ios .empty-state h1{font-size:26px}
+  html.ios .message.user .bubble{max-width:88%}
+}
